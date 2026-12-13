@@ -9,16 +9,18 @@
  *        # optional:
  *        # cold_last_seen_entity: sensor.cold_water_last_seen   # timestamp sensor -> "14:32 (5 min ago)", HA language
  *        # hot_last_seen_entity: sensor.hot_water_last_seen
- *        # cold_title: Studená voda
- *        # hot_title: Teplá voda
+ *        # cold_title: Cold water         # default: translated into the card language
+ *        # hot_title: Hot water
  *        # cold_unit / hot_unit: L        # only if the sensor has no unit (m3 or L)
- *        # language: sk                   # language of "5 min ago" and the date (sk, hu, en, de, ...); default = Home Assistant language
+ *        # language: sk                   # card language (en, sk, hu, ...); default = Home Assistant language, fallback English
  *        # show: both                     # both (default) | cold | hot  - which meter(s) the card shows
  *        # tap_to_switch: true            # tap the card to cycle both -> cold -> hot
  *        # size: 320                    # max width in px (default 320)
  *
  * Colours follow the Home Assistant theme (light / dark).
  */
+import { getStrings } from "../shared/i18n.js";
+
 const WMD_COLD = "#38a3ff";
 const WMD_HOT = "#ff6a4d";
 
@@ -32,11 +34,13 @@ class WaterMeterDuoCard extends HTMLElement {
         : "water-meter-duo-card: 'cold_entity' and 'hot_entity' are required"
       );
     this._config = Object.assign(
-      { cold_title: "Cold water", hot_title: "Hot water", size: 320 },
+      { size: 320 },
       config
     );
+    this._t = {};
+    this._langLoaded = null; // reload strings (the language option may have changed)
     this._mode = show; // both | cold | hot (tap_to_switch changes it at runtime)
-    this._build();
+    this._strips = null; // the card is drawn once the strings are loaded (see set hass)
     this.onclick = config.tap_to_switch ? () => this._cycle() : null;
     this.style.cursor = config.tap_to_switch ? "pointer" : "";
   }
@@ -62,7 +66,21 @@ class WaterMeterDuoCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    this._update();
+    const lang = this._language();
+    if (lang === this._langLoaded) return this._update();
+    this._langLoaded = lang;
+    getStrings("water-meter-duo-card", lang).then((t) => {
+      if (this._langLoaded !== lang) return;
+      this._t = t;
+      this._build();
+      this._update();
+    });
+  }
+
+  // card option "language" wins, otherwise the Home Assistant user language, otherwise English
+  _language() {
+    const h = this._hass;
+    return (this._config && this._config.language) || (h && ((h.locale && h.locale.language) || h.language)) || "en";
   }
 
   /* ---------- DOM ---------- */
@@ -124,12 +142,12 @@ class WaterMeterDuoCard extends HTMLElement {
             ${mode === "both" ? '<line x1="62" y1="145" x2="228" y2="145" stroke="var(--divider-color, rgba(128,128,128,.35))" stroke-width="1"/>' : ""}
           </svg>
           ${showCold ? `<div class="sect cold" style="top:${mode === "both" ? 19 : 38}%">
-            <div class="t">${this._esc(c.cold_title)}</div>
+            <div class="t">${this._esc(c.cold_title || this._t.cold_title || "")}</div>
             <div class="dw"><div class="drums">${this._drums("c")}</div><span class="u">m³</span></div>
             <div class="s" id="cs"></div>
           </div>` : ""}
           ${showHot ? `<div class="sect hot" style="top:${mode === "both" ? 56 : 38}%">
-            <div class="t">${this._esc(c.hot_title)}</div>
+            <div class="t">${this._esc(c.hot_title || this._t.hot_title || "")}</div>
             <div class="dw"><div class="drums">${this._drums("h")}</div><span class="u">m³</span></div>
             <div class="s" id="hs"></div>
           </div>` : ""}
@@ -165,7 +183,7 @@ class WaterMeterDuoCard extends HTMLElement {
     const sub = this._sub[side];
     if (!st || isNaN(parseFloat(st.state))) {
       sub.classList.add("err");
-      sub.textContent = st ? st.state : "entity not found";
+      sub.textContent = st ? st.state : this._t.entity_not_found || "";
       return;
     }
     sub.classList.remove("err");
@@ -193,8 +211,7 @@ class WaterMeterDuoCard extends HTMLElement {
     if (!st || st.state === "unavailable" || st.state === "unknown") return "";
     const d = new Date(st.state);
     if (isNaN(d.getTime())) return st.state;
-    // card option "language" wins, otherwise the Home Assistant user language
-    const lang = this._config.language || (this._hass.locale && this._hass.locale.language) || this._hass.language || "en";
+    const lang = this._language();
     const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
     const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
     let ago;

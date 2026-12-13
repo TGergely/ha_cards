@@ -1,0 +1,7 @@
+{
+  "water-meter-duo-card": {
+    "cold_title": "Hideg víz",
+    "hot_title": "Meleg víz",
+    "entity_not_found": "az entitás nem található"
+  }
+}

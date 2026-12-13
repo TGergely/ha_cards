@@ -1,0 +1,7 @@
+{
+  "water-meter-duo-card": {
+    "cold_title": "Cold water",
+    "hot_title": "Hot water",
+    "entity_not_found": "entity not found"
+  }
+}

@@ -12,17 +12,23 @@ This integration only provides the cards. It has no settings and creates no enti
 
 ## Install
 
-1. In HACS: **three dots → Custom repositories**, add `https://github.com/TGergely/ha-cards` as type **Integration**, download it, restart Home Assistant.
+1. In HACS: **three dots → Custom repositories**, add `https://github.com/TGergely/ha_cards` as type **Integration**, download it, restart Home Assistant.
 2. **Settings → Devices & services → Add integration → HA Cards** and confirm. One click, nothing to fill in.
 3. Reload your browser tab. All cards load on every dashboard by themselves, so there is no dashboard resource to add.
 
 ## Cards
 
+<!-- cards:start -->
 | Card | Type | Docs |
 |---|---|---|
-| Water meter duo: cold + hot meter in one round card with rolling drums | `custom:water-meter-duo-card` | [docs/cards/water-meter-duo-card.md](docs/cards/water-meter-duo-card.md) |
+| Water meter duo: Cold + hot meter in one round card with rolling drums | `custom:water-meter-duo-card` | [docs/cards/water-meter-duo-card.md](docs/cards/water-meter-duo-card.md) |
+<!-- cards:end -->
 
 More cards will be added to this pack; see [CONTRIBUTING.md](CONTRIBUTING.md) for how a card is added.
+
+## Languages
+
+Cards are in English. Each card has a `language` option (for example `language: sk`); without it the card follows your Home Assistant language. Available: English, Slovak (`sk`), Hungarian (`hu`). A missing language falls back to English. To add yours, see [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-language).
 
 ## Updating
 
@@ -35,6 +41,8 @@ custom_components/ha_cards/
   __init__.py, config_flow.py, const.py, manifest.json   integration (serves the frontend)
   frontend/index.js                                       entry, imports every card
   frontend/cards/                                         one file per card
+  frontend/translations/                                  one JSON file per language
+  frontend/shared/                                        helpers shared by all cards
 docs/cards/                                               one doc page per card
 ```
 

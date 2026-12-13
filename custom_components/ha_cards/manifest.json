@@ -9,11 +9,11 @@
     "http",
     "frontend"
   ],
-  "documentation": "https://github.com/TGergely/ha-cards",
+  "documentation": "https://github.com/TGergely/ha_cards",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/TGergely/ha-cards/issues",
+  "issue_tracker": "https://github.com/TGergely/ha_cards/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.3.0"
+  "version": "0.1.0"
 }

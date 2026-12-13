@@ -1,0 +1,7 @@
+{
+  "water-meter-duo-card": {
+    "cold_title": "Studená voda",
+    "hot_title": "Teplá voda",
+    "entity_not_found": "entita sa nenašla"
+  }
+}
