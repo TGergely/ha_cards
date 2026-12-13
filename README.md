@@ -1,21 +1,10 @@
 # HA Cards for Home Assistant
 
-A pack of Lovelace dashboard cards, installed once through the Home Assistant Marketplace (HACS before 2026.11). More cards are added over time. The first card shows your **cold and hot water meter in one round card**, with rolling drum digits like a real meter: five black drums for m³ and three coloured drums for litres, then a solid **m³**. The ring is blue on top (cold) and red at the bottom (hot). Colours follow your Home Assistant theme (light and dark).
+A growing collection of Lovelace dashboard cards, installed once through the Home Assistant Marketplace (HACS before 2026.11). Every card follows your Home Assistant theme (light and dark) and can be switched to another language with a `language` option.
 
 ![Water meter duo card, dark and light theme](docs/images/example-cards.png)
 
-The same card with `show: both`, `show: cold` and `show: hot`:
-
-![Both, cold only, hot only](docs/images/example-modes.png)
-
-This integration only provides the cards. It has no settings and creates no entities. Your sensors (for example from an ESPHome wM-Bus receiver) stay as they are.
-
-## Install
-
-1. **Home Assistant 2026.11 or newer:** open **Settings → Marketplace**, add `https://github.com/TGergely/ha_cards` as a custom repository (type **Integration**; see the Marketplace documentation) and install **HA Cards**.
-   **Older versions:** in HACS use **three dots → Custom repositories** with the same URL and type **Integration**, download it, restart Home Assistant.
-2. **Settings → Devices & services → Add integration → HA Cards** and confirm. One click, nothing to fill in.
-3. Reload your browser tab. All cards load on every dashboard by themselves, so there is no dashboard resource to add.
+This integration only provides the cards. It has no settings and creates no entities. Your sensors stay as they are.
 
 ## Cards
 
@@ -25,7 +14,19 @@ This integration only provides the cards. It has no settings and creates no enti
 | Water meter duo: Cold + hot meter in one round card with rolling drums | `custom:water-meter-duo-card` | [docs/cards/water-meter-duo-card.md](docs/cards/water-meter-duo-card.md) |
 <!-- cards:end -->
 
-More cards will be added to this pack; see [CONTRIBUTING.md](CONTRIBUTING.md) for how a card is added.
+Each card has its own page with all options and a YAML example. More cards will be added; see [CONTRIBUTING.md](CONTRIBUTING.md) for how a card is added.
+
+## Install
+
+**Home Assistant 2026.11 or newer (Marketplace)**
+
+1. Open **Settings → Marketplace** and accept the community-content warning.
+2. Select **Add from link** (upper right), enter `TGergely/ha_cards` under **GitHub link** and select **Add**. If asked for the type, choose **Integration**.
+3. Open **HA Cards** in the list and select **Install**.
+4. Finish the setup that opens, or add it under **Settings → Devices & services → Add integration → HA Cards**. One click, nothing to fill in.
+5. Reload your browser tab. All cards load on every dashboard by themselves, so there is no dashboard resource to add.
+
+**Older versions (HACS)**: in HACS use **three dots → Custom repositories**, add `https://github.com/TGergely/ha_cards` as type **Integration**, download it, restart Home Assistant, then continue with step 4.
 
 ## Languages
 
@@ -35,6 +36,7 @@ Cards are in English. Each card has a `language` option (for example `language: 
 
 Update in the Marketplace (or HACS) and reload the browser tab. The frontend files are served with an ETag, so a new version is picked up without restarting Home Assistant.
 
+<!-- ha-marketplace:exclude-start -->
 ## Project layout
 
 ```
@@ -45,7 +47,9 @@ custom_components/ha_cards/
   frontend/translations/                                  one JSON file per language
   frontend/shared/                                        helpers shared by all cards
 docs/cards/                                               one doc page per card
+cards.json                                                card index (README table is generated from it)
 ```
+<!-- ha-marketplace:exclude-end -->
 
 ## License
 
