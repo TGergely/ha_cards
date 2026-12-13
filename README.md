@@ -1,6 +1,6 @@
 # HA Cards for Home Assistant
 
-A pack of Lovelace dashboard cards, installed once through HACS. More cards are added over time. The first card shows your **cold and hot water meter in one round card**, with rolling drum digits like a real meter: five black drums for m³ and three coloured drums for litres, then a solid **m³**. The ring is blue on top (cold) and red at the bottom (hot). Colours follow your Home Assistant theme (light and dark).
+A pack of Lovelace dashboard cards, installed once through the Home Assistant Marketplace (HACS before 2026.11). More cards are added over time. The first card shows your **cold and hot water meter in one round card**, with rolling drum digits like a real meter: five black drums for m³ and three coloured drums for litres, then a solid **m³**. The ring is blue on top (cold) and red at the bottom (hot). Colours follow your Home Assistant theme (light and dark).
 
 ![Water meter duo card, dark and light theme](docs/images/example-cards.png)
 
@@ -12,7 +12,8 @@ This integration only provides the cards. It has no settings and creates no enti
 
 ## Install
 
-1. In HACS: **three dots → Custom repositories**, add `https://github.com/TGergely/ha_cards` as type **Integration**, download it, restart Home Assistant.
+1. **Home Assistant 2026.11 or newer:** open **Settings → Marketplace**, add `https://github.com/TGergely/ha_cards` as a custom repository (type **Integration**; see the Marketplace documentation) and install **HA Cards**.
+   **Older versions:** in HACS use **three dots → Custom repositories** with the same URL and type **Integration**, download it, restart Home Assistant.
 2. **Settings → Devices & services → Add integration → HA Cards** and confirm. One click, nothing to fill in.
 3. Reload your browser tab. All cards load on every dashboard by themselves, so there is no dashboard resource to add.
 
@@ -32,7 +33,7 @@ Cards are in English. Each card has a `language` option (for example `language: 
 
 ## Updating
 
-Update in HACS and reload the browser tab. The frontend files are served with an ETag, so a new version is picked up without restarting Home Assistant.
+Update in the Marketplace (or HACS) and reload the browser tab. The frontend files are served with an ETag, so a new version is picked up without restarting Home Assistant.
 
 ## Project layout
 
