@@ -1,0 +1,19 @@
+{
+  "domain": "ha_cards",
+  "name": "HA Cards",
+  "codeowners": [
+    "@TGergely"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "frontend"
+  ],
+  "documentation": "https://github.com/TGergely/ha-cards",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/TGergely/ha-cards/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.3.0"
+}
