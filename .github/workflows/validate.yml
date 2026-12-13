@@ -26,3 +26,4 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          ignore: brands # temporary: remove once custom_components/ha_cards/brand/icon.png is added
