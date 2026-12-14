@@ -19,13 +19,33 @@
     "per_day": "naponta",
     "per_month": "havonta",
     "outages": "Kimaradások",
-    "longest": "Leghosszabb"
+    "longest": "Leghosszabb",
+    "editor_auto": "Automatikus",
+    "editor_tap_history": "Előzménygrafikon",
+    "editor_tap_none": "Nincs",
+    "editor_language": "A kártya nyelve",
+    "editor_tap_action": "Koppintás művelete",
+    "editor_size": "Maximális szélesség",
+    "editor_title": "Cím"
   },
   "water-meter-duo-card": {
     "cold_title": "Hideg víz",
     "hot_title": "Meleg víz",
     "entity_not_found": "az entitás nem található",
-    "history_title": "Vízfogyasztás"
+    "history_title": "Vízfogyasztás",
+    "editor_cold_entity": "Hidegvíz-mérő",
+    "editor_hot_entity": "Melegvíz-mérő",
+    "editor_cold_last_seen_entity": "Hideg: utolsó leolvasás ideje",
+    "editor_hot_last_seen_entity": "Meleg: utolsó leolvasás ideje",
+    "editor_show": "Megjelenítés",
+    "editor_show_both": "Mindkét mérő",
+    "editor_show_cold": "Csak hideg",
+    "editor_show_hot": "Csak meleg",
+    "editor_cold_title": "Hideg cím",
+    "editor_hot_title": "Meleg cím",
+    "editor_cold_unit": "Hideg mértékegység",
+    "editor_hot_unit": "Meleg mértékegység",
+    "editor_tap_to_switch": "Koppintás a kártyára: váltás mindkettő / hideg / meleg között"
   },
   "ups-card": {
     "battery": "Akkumulátor",
@@ -44,6 +64,12 @@
     "history_title": "UPS előzmények",
     "min_battery": "Legalacsonyabb akku",
     "max_load": "Legnagyobb terhelés",
-    "on_battery_period": "Akkumulátoron"
+    "on_battery_period": "Akkumulátoron",
+    "editor_battery_entity": "Akkumulátor töltöttsége",
+    "editor_status_entity": "Állapot",
+    "editor_runtime_entity": "Üzemidő",
+    "editor_load_entity": "Terhelés",
+    "editor_input_voltage_entity": "Bemeneti feszültség",
+    "editor_runtime_unit": "Üzemidő mértékegysége"
   }
 }

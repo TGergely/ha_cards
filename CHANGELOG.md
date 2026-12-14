@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- Visual editor for `water-meter-duo-card` and `ups-card` (entity pickers, dropdowns, language). The shared editor code is in `src/shared/editor.js`.
+
 ## 0.4.0
 - HA Cards is now a **dashboard** repository instead of an integration: no restart, no setup step, the Marketplace adds the dashboard resource itself. The cards are built into one file, `dist/ha_cards.js` (`python scripts/build.py`).
 - The Python integration was removed. If you installed an earlier version, uninstall it first and install HA Cards again as a dashboard (see README).

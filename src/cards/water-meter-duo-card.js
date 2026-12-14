@@ -21,6 +21,7 @@
  * Colours follow the Home Assistant theme (light / dark).
  */
 import { getStrings } from "../shared/i18n.js";
+import { defineEditor, selectOptions, languageSelector } from "../shared/editor.js";
 import { openHistory } from "../shared/history-dialog.js";
 import { barChart } from "../shared/chart.js";
 import { statsMetadata, statsPeriod, history, numeric, changeFromHistory, makeBuckets, bucketIndex } from "../shared/history-data.js";
@@ -64,6 +65,10 @@ class WaterMeterDuoCard extends HTMLElement {
     this._mode = order[(order.indexOf(this._mode) + 1) % order.length];
     this._build();
     this._update();
+  }
+
+  static getConfigElement() {
+    return document.createElement("water-meter-duo-card-editor");
   }
 
   static getStubConfig() {
@@ -298,6 +303,22 @@ class WaterMeterDuoCard extends HTMLElement {
     return `${when} (${ago})`;
   }
 }
+
+const entity = (name, extra = {}) => ({ name, selector: { entity: { domain: "sensor", ...extra } } });
+defineEditor("water-meter-duo-card-editor", "water-meter-duo-card", (t, lang) => [
+  { type: "grid", name: "", schema: [entity("cold_entity"), entity("hot_entity")] },
+  { type: "grid", name: "", schema: [entity("cold_last_seen_entity", { device_class: "timestamp" }), entity("hot_last_seen_entity", { device_class: "timestamp" })] },
+  { name: "show", default: "both", selector: selectOptions([["both", t.editor_show_both || "Both"], ["cold", t.editor_show_cold || "Cold"], ["hot", t.editor_show_hot || "Hot"]]) },
+  { type: "grid", name: "", schema: [{ name: "cold_title", selector: { text: {} } }, { name: "hot_title", selector: { text: {} } }] },
+  { type: "grid", name: "", schema: [
+    { name: "cold_unit", selector: selectOptions([["", t.editor_auto || "Automatic"], ["m³", "m³"], ["L", "L"]]) },
+    { name: "hot_unit", selector: selectOptions([["", t.editor_auto || "Automatic"], ["m³", "m³"], ["L", "L"]]) },
+  ] },
+  { name: "language", selector: languageSelector(t, lang) },
+  { name: "tap_action", default: "history", selector: selectOptions([["history", t.editor_tap_history || "History chart"], ["none", t.editor_tap_none || "None"]]) },
+  { name: "tap_to_switch", selector: { boolean: {} } },
+  { name: "size", default: 320, selector: { number: { min: 200, max: 600, mode: "box", unit_of_measurement: "px" } } },
+]);
 
 if (!customElements.get("water-meter-duo-card")) customElements.define("water-meter-duo-card", WaterMeterDuoCard);
 window.customCards = window.customCards || [];

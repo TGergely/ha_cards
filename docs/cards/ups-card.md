@@ -4,6 +4,8 @@ Battery charge of a UPS on a gauge ring, with status, remaining runtime, load an
 
 ![Dark and light theme](../images/ups-card-themes.png)
 
+Add the card from the card picker and set it up in the **visual editor**, or use YAML:
+
 ```yaml
 type: custom:ups-card
 battery_entity: sensor.ups_battery_charge

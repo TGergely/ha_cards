@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist" / "ha_cards.js"
-SHARED = ["i18n.js", "chart.js", "history-data.js", "history-dialog.js"]
+SHARED = ["i18n.js", "editor.js", "chart.js", "history-data.js", "history-dialog.js"]
 
 
 def version():

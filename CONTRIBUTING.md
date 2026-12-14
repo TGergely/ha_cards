@@ -8,6 +8,8 @@
 
 The Marketplace installs exactly the published file and builds nothing, so **`dist/ha_cards.js` is committed**. Never edit it by hand.
 
+Every card also needs a visual editor: register one with `defineEditor()` from `src/shared/editor.js` and return it from `static getConfigElement()`. Editor labels are `editor_<option>` in `src/translations/en.json`.
+
 Conventions: card element names are lowercase with dashes; colours must follow the Home Assistant theme (light and dark); no external dependencies. Constants may be reused between cards, because the build puts every card in its own block.
 
 Scratch work (previews, raw screenshots, logs) goes in the gitignored `_dev/` folder.

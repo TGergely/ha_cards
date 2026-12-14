@@ -19,13 +19,33 @@
     "per_day": "za deň",
     "per_month": "za mesiac",
     "outages": "Výpadky",
-    "longest": "Najdlhší"
+    "longest": "Najdlhší",
+    "editor_auto": "Automaticky",
+    "editor_tap_history": "Graf histórie",
+    "editor_tap_none": "Žiadna",
+    "editor_language": "Jazyk karty",
+    "editor_tap_action": "Akcia po ťuknutí",
+    "editor_size": "Maximálna šírka",
+    "editor_title": "Názov"
   },
   "water-meter-duo-card": {
     "cold_title": "Studená voda",
     "hot_title": "Teplá voda",
     "entity_not_found": "entita sa nenašla",
-    "history_title": "Spotreba vody"
+    "history_title": "Spotreba vody",
+    "editor_cold_entity": "Vodomer studenej vody",
+    "editor_hot_entity": "Vodomer teplej vody",
+    "editor_cold_last_seen_entity": "Studená: čas posledného odpočtu",
+    "editor_hot_last_seen_entity": "Teplá: čas posledného odpočtu",
+    "editor_show": "Zobraziť",
+    "editor_show_both": "Oba vodomery",
+    "editor_show_cold": "Iba studená",
+    "editor_show_hot": "Iba teplá",
+    "editor_cold_title": "Názov studenej",
+    "editor_hot_title": "Názov teplej",
+    "editor_cold_unit": "Jednotka studenej",
+    "editor_hot_unit": "Jednotka teplej",
+    "editor_tap_to_switch": "Ťuknutím na kartu prepínať oba / studená / teplá"
   },
   "ups-card": {
     "battery": "Batéria",
@@ -44,6 +64,12 @@
     "history_title": "História UPS",
     "min_battery": "Najnižšia batéria",
     "max_load": "Najvyššie zaťaženie",
-    "on_battery_period": "Na batérii"
+    "on_battery_period": "Na batérii",
+    "editor_battery_entity": "Nabitie batérie",
+    "editor_status_entity": "Stav",
+    "editor_runtime_entity": "Výdrž",
+    "editor_load_entity": "Zaťaženie",
+    "editor_input_voltage_entity": "Vstupné napätie",
+    "editor_runtime_unit": "Jednotka výdrže"
   }
 }

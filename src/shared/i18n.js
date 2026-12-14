@@ -20,3 +20,8 @@ export async function getStrings(card, language) {
   for (const c of wanted.reverse()) strings = { ...strings, ...pick(TRANSLATIONS[c]) };
   return strings;
 }
+
+/** Codes of all bundled languages ("en", "sk", "hu", ...), for the language picker of the card editors. */
+export function availableLanguages() {
+  return Object.keys(TRANSLATIONS);
+}

@@ -19,13 +19,33 @@
     "per_day": "per day",
     "per_month": "per month",
     "outages": "Outages",
-    "longest": "Longest"
+    "longest": "Longest",
+    "editor_auto": "Automatic",
+    "editor_tap_history": "History chart",
+    "editor_tap_none": "None",
+    "editor_language": "Card language",
+    "editor_tap_action": "Tap action",
+    "editor_size": "Maximum width",
+    "editor_title": "Title"
   },
   "water-meter-duo-card": {
     "cold_title": "Cold water",
     "hot_title": "Hot water",
     "entity_not_found": "entity not found",
-    "history_title": "Water usage"
+    "history_title": "Water usage",
+    "editor_cold_entity": "Cold water meter",
+    "editor_hot_entity": "Hot water meter",
+    "editor_cold_last_seen_entity": "Cold: last reading time",
+    "editor_hot_last_seen_entity": "Hot: last reading time",
+    "editor_show": "Show",
+    "editor_show_both": "Both meters",
+    "editor_show_cold": "Cold only",
+    "editor_show_hot": "Hot only",
+    "editor_cold_title": "Cold title",
+    "editor_hot_title": "Hot title",
+    "editor_cold_unit": "Cold unit",
+    "editor_hot_unit": "Hot unit",
+    "editor_tap_to_switch": "Tap the card to switch between both / cold / hot"
   },
   "ups-card": {
     "battery": "Battery",
@@ -44,6 +64,12 @@
     "history_title": "UPS history",
     "min_battery": "Lowest battery",
     "max_load": "Highest load",
-    "on_battery_period": "On battery"
+    "on_battery_period": "On battery",
+    "editor_battery_entity": "Battery charge",
+    "editor_status_entity": "Status",
+    "editor_runtime_entity": "Runtime",
+    "editor_load_entity": "Load",
+    "editor_input_voltage_entity": "Input voltage",
+    "editor_runtime_unit": "Runtime unit"
   }
 }

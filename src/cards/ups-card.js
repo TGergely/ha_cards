@@ -19,6 +19,7 @@
  * Colours follow the Home Assistant theme (light / dark).
  */
 import { getStrings } from "../shared/i18n.js";
+import { defineEditor, selectOptions, languageSelector } from "../shared/editor.js";
 import { openHistory } from "../shared/history-dialog.js";
 import { lineChart } from "../shared/chart.js";
 import { statsMetadata, statsPeriod, history, numeric, downsample } from "../shared/history-data.js";
@@ -43,6 +44,10 @@ class UpsCard extends HTMLElement {
     this._t = {};
     this._langLoaded = null; // reload strings (the language option may have changed)
     this._built = false;
+  }
+
+  static getConfigElement() {
+    return document.createElement("ups-card-editor");
   }
 
   static getStubConfig() {
@@ -274,6 +279,21 @@ class UpsCard extends HTMLElement {
     return String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   }
 }
+
+const entity = (name, extra = {}) => ({ name, required: name === "battery_entity", selector: { entity: { domain: "sensor", ...extra } } });
+defineEditor("ups-card-editor", "ups-card", (t, lang) => [
+  entity("battery_entity"),
+  entity("status_entity"),
+  { type: "grid", name: "", schema: [entity("runtime_entity"), entity("load_entity")] },
+  entity("input_voltage_entity"),
+  { type: "grid", name: "", schema: [
+    { name: "title", selector: { text: {} } },
+    { name: "runtime_unit", selector: selectOptions([["", t.editor_auto || "Automatic"], ["s", "s"], ["min", "min"], ["h", "h"]]) },
+  ] },
+  { name: "language", selector: languageSelector(t, lang) },
+  { name: "tap_action", default: "history", selector: selectOptions([["history", t.editor_tap_history || "History chart"], ["none", t.editor_tap_none || "None"]]) },
+  { name: "size", default: 320, selector: { number: { min: 200, max: 600, mode: "box", unit_of_measurement: "px" } } },
+]);
 
 if (!customElements.get("ups-card")) customElements.define("ups-card", UpsCard);
 window.customCards = window.customCards || [];

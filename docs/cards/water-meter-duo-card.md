@@ -2,6 +2,8 @@
 
 ![Both, cold only, hot only](../images/example-modes.png)
 
+Add the card from the card picker and set it up in the **visual editor**, or use YAML:
+
 ```yaml
 type: custom:water-meter-duo-card
 cold_entity: sensor.cold_water_total
