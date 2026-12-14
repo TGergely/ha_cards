@@ -3,5 +3,20 @@
     "cold_title": "Cold water",
     "hot_title": "Hot water",
     "entity_not_found": "entity not found"
+  },
+  "ups-card": {
+    "battery": "Battery",
+    "runtime": "Runtime",
+    "load": "Load",
+    "input": "Input",
+    "status_online": "Online",
+    "status_on_battery": "On battery",
+    "status_low_battery": "Low battery",
+    "status_charging": "Charging",
+    "status_replace_battery": "Replace battery",
+    "status_bypass": "Bypass",
+    "status_overload": "Overload",
+    "status_unknown": "Unknown",
+    "entity_not_found": "entity not found"
   }
 }

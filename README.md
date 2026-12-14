@@ -12,6 +12,7 @@ This integration only provides the cards. It has no settings and creates no enti
 | Card | Type | Docs |
 |---|---|---|
 | Water meter duo: Cold + hot meter in one round card with rolling drums | `custom:water-meter-duo-card` | [docs/cards/water-meter-duo-card.md](docs/cards/water-meter-duo-card.md) |
+| UPS: Battery charge on a gauge ring with status, runtime and load | `custom:ups-card` | [docs/cards/ups-card.md](docs/cards/ups-card.md) |
 <!-- cards:end -->
 
 Each card has its own page with all options and a YAML example. More cards will be added; see [CONTRIBUTING.md](CONTRIBUTING.md) for how a card is added.

@@ -3,5 +3,20 @@
     "cold_title": "Hideg víz",
     "hot_title": "Meleg víz",
     "entity_not_found": "az entitás nem található"
+  },
+  "ups-card": {
+    "battery": "Akkumulátor",
+    "runtime": "Üzemidő",
+    "load": "Terhelés",
+    "input": "Bemenet",
+    "status_online": "Online",
+    "status_on_battery": "Akkumulátoron",
+    "status_low_battery": "Alacsony akku",
+    "status_charging": "Töltés",
+    "status_replace_battery": "Akku csere",
+    "status_bypass": "Bypass",
+    "status_overload": "Túlterhelés",
+    "status_unknown": "Ismeretlen",
+    "entity_not_found": "az entitás nem található"
   }
 }

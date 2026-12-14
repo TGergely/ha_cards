@@ -7,3 +7,4 @@
  *   2. add one import line below.
  */
 import "./cards/water-meter-duo-card.js";
+import "./cards/ups-card.js";

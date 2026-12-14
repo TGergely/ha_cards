@@ -3,5 +3,20 @@
     "cold_title": "Studená voda",
     "hot_title": "Teplá voda",
     "entity_not_found": "entita sa nenašla"
+  },
+  "ups-card": {
+    "battery": "Batéria",
+    "runtime": "Výdrž",
+    "load": "Zaťaženie",
+    "input": "Vstup",
+    "status_online": "Online",
+    "status_on_battery": "Na batérii",
+    "status_low_battery": "Slabá batéria",
+    "status_charging": "Nabíja sa",
+    "status_replace_battery": "Vymeňte batériu",
+    "status_bypass": "Bypass",
+    "status_overload": "Preťaženie",
+    "status_unknown": "Neznámy",
+    "entity_not_found": "entita sa nenašla"
   }
 }
