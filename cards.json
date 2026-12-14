@@ -3,12 +3,14 @@
     "name": "water-meter-duo-card",
     "title": "Water meter duo",
     "description": "Cold + hot meter in one round card with rolling drums",
-    "screenshot": "docs/images/example-cards.png"
+    "screenshot": "docs/images/example-cards.png",
+    "category": "Water"
   },
   {
     "name": "ups-card",
     "title": "UPS",
     "description": "Battery charge on a gauge ring with status, runtime and load",
-    "screenshot": "docs/images/ups-card.png"
+    "screenshot": "docs/images/ups-card.png",
+    "category": "Power"
   }
 ]

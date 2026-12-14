@@ -15,12 +15,33 @@ def cards():
     return json.loads((ROOT / "cards.json").read_text(encoding="utf8"))
 
 
+def slug(title):
+    """GitHub heading anchor: lower case, punctuation removed, spaces to hyphens."""
+    return re.sub(r"\s", "-", re.sub(r"[^\w\s-]", "", title.lower()))
+
+
 def table():
-    rows = ["| Card | Type | Docs |", "|---|---|---|"]
+    """Clickable menu of card types, then one section per type with a preview of every card."""
+    groups = {}
     for c in cards():
-        n = c["name"]
-        rows.append(f"| {c['title']}: {c['description']} | `custom:{n}` | [docs/cards/{n}.md](docs/cards/{n}.md) |")
-    return "\n".join(rows)
+        groups.setdefault(c["category"], []).append(c)
+    menu = " · ".join(f"**[{g}](#{slug(g)})**" for g in groups)
+    out = [f"**Card types:** {menu}", ""]
+    for g, items in groups.items():
+        out += [f"### {g}", ""]
+        for c in items:
+            n = c["name"]
+            out += [
+                f"#### {c['title']}",
+                "",
+                f"{c['description']}. Card type: `custom:{n}`",
+                "",
+                f'<a href="docs/cards/{n}.md"><img src="{c["screenshot"]}" width="460" alt="{c["title"]}"></a>',
+                "",
+                f"[Options and examples](docs/cards/{n}.md)",
+                "",
+            ]
+    return "\n".join(out).rstrip("\n")
 
 
 def readme_text():
@@ -34,6 +55,8 @@ def check():
     names = [c["name"] for c in cards()]
     for c in cards():
         n = c["name"]
+        if not c.get("category"):
+            errors.append(f"{n}: missing category in cards.json")
         for label, path in (("card file", FRONT / "cards" / f"{n}.js"),
                             ("doc page", ROOT / "docs" / "cards" / f"{n}.md"),
                             ("screenshot", ROOT / c["screenshot"])):

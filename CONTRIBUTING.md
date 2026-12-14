@@ -6,7 +6,7 @@
 4. Add a line to `CHANGELOG.md` and bump `version` in `manifest.json`.
 
 Conventions: card element names are lowercase with dashes; colours must follow the Home Assistant theme (light and dark); no build step, no external dependencies.
-5. Add the card to `cards.json` (name, title, description, screenshot) and put its screenshot under `docs/images/`.
+5. Add the card to `cards.json` (name, title, category, description, screenshot; the category is the card type shown in the README menu, reuse an existing one when it fits) and put its screenshot under `docs/images/`.
 6. Run `python scripts/cards.py readme` to update the README table, then `python scripts/cards.py check`. CI runs the same check and fails if anything is missing.
 
 Scratch work (previews, raw screenshots, logs) goes in the gitignored `_dev/` folder.

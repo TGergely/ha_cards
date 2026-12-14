@@ -2,20 +2,37 @@
 
 A growing collection of Lovelace dashboard cards, installed once through the Home Assistant Marketplace (HACS before 2026.11). Every card follows your Home Assistant theme (light and dark) and can be switched to another language with a `language` option.
 
-![Water meter duo card, dark and light theme](docs/images/example-cards.png)
+**[Cards](#cards)** · **[Install](#install)** · **[Languages](#languages)** · **[Updating](#updating)** · **[Contributing](CONTRIBUTING.md)**
 
 This integration only provides the cards. It has no settings and creates no entities. Your sensors stay as they are.
 
 ## Cards
 
 <!-- cards:start -->
-| Card | Type | Docs |
-|---|---|---|
-| Water meter duo: Cold + hot meter in one round card with rolling drums | `custom:water-meter-duo-card` | [docs/cards/water-meter-duo-card.md](docs/cards/water-meter-duo-card.md) |
-| UPS: Battery charge on a gauge ring with status, runtime and load | `custom:ups-card` | [docs/cards/ups-card.md](docs/cards/ups-card.md) |
+**Card types:** **[Water](#water)** · **[Power](#power)**
+
+### Water
+
+#### Water meter duo
+
+Cold + hot meter in one round card with rolling drums. Card type: `custom:water-meter-duo-card`
+
+<a href="docs/cards/water-meter-duo-card.md"><img src="docs/images/example-cards.png" width="460" alt="Water meter duo"></a>
+
+[Options and examples](docs/cards/water-meter-duo-card.md)
+
+### Power
+
+#### UPS
+
+Battery charge on a gauge ring with status, runtime and load. Card type: `custom:ups-card`
+
+<a href="docs/cards/ups-card.md"><img src="docs/images/ups-card.png" width="460" alt="UPS"></a>
+
+[Options and examples](docs/cards/ups-card.md)
 <!-- cards:end -->
 
-Each card has its own page with all options and a YAML example. More cards will be added; see [CONTRIBUTING.md](CONTRIBUTING.md) for how a card is added.
+More cards will be added. See [CONTRIBUTING.md](CONTRIBUTING.md) for how a card is added.
 
 ## Install
 
