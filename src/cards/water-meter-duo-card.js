@@ -29,8 +29,21 @@ import { statsMetadata, statsPeriod, history, numeric, changeFromHistory, makeBu
 const WMD_COLD = "#38a3ff";
 const WMD_HOT = "#ff6a4d";
 
+// sample values for the card picker preview (config "demo: true") when no real water sensors exist
+function demoStates() {
+  const ago = (m) => ({ state: new Date(Date.now() - m * 60000).toISOString(), attributes: {} });
+  return {
+    demo_cold: { state: "45.123", attributes: { unit_of_measurement: "m³" } },
+    demo_hot: { state: "21.870", attributes: { unit_of_measurement: "m³" } },
+    demo_cold_seen: ago(5),
+    demo_hot_seen: ago(12),
+  };
+}
+
 class WaterMeterDuoCard extends HTMLElement {
   setConfig(config) {
+    if (config && config.demo)
+      config = { cold_entity: "demo_cold", hot_entity: "demo_hot", cold_last_seen_entity: "demo_cold_seen", hot_last_seen_entity: "demo_hot_seen", tap_action: "none", ...config };
     const show = config && ["both", "cold", "hot"].includes(config.show) ? config.show : "both";
     if (!config || (show !== "hot" && !config.cold_entity) || (show !== "cold" && !config.hot_entity))
       throw new Error(
@@ -71,8 +84,17 @@ class WaterMeterDuoCard extends HTMLElement {
     return document.createElement("water-meter-duo-card-editor");
   }
 
-  static getStubConfig() {
-    return { cold_entity: "sensor.cold_water_total", hot_entity: "sensor.hot_water_total" };
+  // used by the card picker: real water sensors if there are any, otherwise sample values
+  static getStubConfig(hass, entities) {
+    const ids = (entities && entities.length ? entities : Object.keys((hass && hass.states) || {})).filter((id) => id.startsWith("sensor."));
+    const water = ids.filter((id) => {
+      const a = (hass && hass.states[id] && hass.states[id].attributes) || {};
+      return a.device_class === "water" || ["m³", "l"].includes(String(a.unit_of_measurement || "").toLowerCase()) && a.state_class === "total_increasing";
+    });
+    const pick = (re) => water.find((id) => re.test(id));
+    const cold = pick(/cold|studen|hideg|kalt/i) || water[0];
+    const hot = pick(/hot|tepl|meleg|warm/i) || water.find((id) => id !== cold);
+    return cold && hot ? { cold_entity: cold, hot_entity: hot } : { demo: true };
   }
 
   getCardSize() {
@@ -240,6 +262,10 @@ class WaterMeterDuoCard extends HTMLElement {
     });
   }
 
+  _states() {
+    return this._config.demo ? demoStates() : this._hass.states;
+  }
+
   _esc(s) {
     return String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   }
@@ -257,7 +283,7 @@ class WaterMeterDuoCard extends HTMLElement {
   }
 
   _setSide(side, entity, unitCfg, seenEntity) {
-    const st = this._hass.states[entity];
+    const st = this._states()[entity];
     const sub = this._sub[side];
     if (!st || isNaN(parseFloat(st.state))) {
       sub.classList.add("err");
@@ -285,7 +311,7 @@ class WaterMeterDuoCard extends HTMLElement {
   // "14:32 (5 min ago)" in the language of the Home Assistant user
   _lastSeenText(id) {
     if (!id) return "";
-    const st = this._hass.states[id];
+    const st = this._states()[id];
     if (!st || st.state === "unavailable" || st.state === "unknown") return "";
     const d = new Date(st.state);
     if (isNaN(d.getTime())) return st.state;
@@ -326,4 +352,6 @@ window.customCards.push({
   type: "water-meter-duo-card",
   name: "Water meter duo (cold + hot)",
   description: "Cold and hot water meter in one round card with rolling drum digits",
+  preview: true,
+  documentationURL: "https://github.com/TGergely/ha_cards/blob/main/docs/cards/water-meter-duo-card.md",
 });

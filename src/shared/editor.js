@@ -39,6 +39,7 @@ export function defineEditor(tag, card, buildSchema) {
           ev.stopPropagation();
           const config = {};
           for (const [k, v] of Object.entries(ev.detail.value)) if (v !== "" && v !== undefined && v !== null) config[k] = v;
+          if (config.demo && Object.keys(config).some((k) => k.endsWith("_entity"))) delete config.demo;
           this._config = config;
           this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
         });

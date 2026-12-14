@@ -32,8 +32,19 @@ const R_OUT = 138;
 const R_IN = 120;
 const SECONDS = { s: 1, sec: 1, min: 60, h: 3600 };
 
+// sample values for the card picker preview (config "demo: true") when no UPS sensors exist
+const DEMO_STATES = {
+  demo_batt: { state: "100", attributes: { unit_of_measurement: "%" } },
+  demo_status: { state: "OL", attributes: {} },
+  demo_runtime: { state: "42", attributes: { unit_of_measurement: "min" } },
+  demo_load: { state: "23", attributes: { unit_of_measurement: "%" } },
+  demo_vin: { state: "231", attributes: { unit_of_measurement: "V" } },
+};
+
 class UpsCard extends HTMLElement {
   setConfig(config) {
+    if (config && config.demo)
+      config = { battery_entity: "demo_batt", status_entity: "demo_status", runtime_entity: "demo_runtime", load_entity: "demo_load", input_voltage_entity: "demo_vin", tap_action: "none", ...config };
     if (!config || !config.battery_entity) throw new Error("ups-card: 'battery_entity' is required");
     this._config = Object.assign({ size: 320 }, config);
     const historyOn = config.tap_action !== "none";
@@ -50,8 +61,13 @@ class UpsCard extends HTMLElement {
     return document.createElement("ups-card-editor");
   }
 
-  static getStubConfig() {
-    return { battery_entity: "sensor.ups_battery_charge", status_entity: "sensor.ups_status" };
+  // used by the card picker: real UPS sensors if there are any, otherwise sample values
+  static getStubConfig(hass, entities) {
+    const ids = (entities && entities.length ? entities : Object.keys((hass && hass.states) || {})).filter((id) => id.startsWith("sensor."));
+    const battery = ids.find((id) => /ups/i.test(id) && /batt|charge/i.test(id));
+    if (!battery) return { demo: true };
+    const status = ids.find((id) => /ups/i.test(id) && /status/i.test(id));
+    return status ? { battery_entity: battery, status_entity: status } : { battery_entity: battery };
   }
 
   getCardSize() {
@@ -124,7 +140,7 @@ class UpsCard extends HTMLElement {
 
   /* ---------- helpers ---------- */
   _num(id) {
-    const st = id && this._hass.states[id];
+    const st = id && this._states()[id];
     const v = st ? parseFloat(st.state) : NaN;
     return { st, v: isNaN(v) ? null : v };
   }
@@ -166,7 +182,7 @@ class UpsCard extends HTMLElement {
     const c = this._config;
     const e = this._el;
     const t = this._t;
-    const states = this._hass.states;
+    const states = this._states();
 
     const missing = [c.battery_entity, c.status_entity, c.runtime_entity, c.load_entity, c.input_voltage_entity]
       .filter((id) => id && !states[id]);
@@ -275,6 +291,10 @@ class UpsCard extends HTMLElement {
     });
   }
 
+  _states() {
+    return this._config.demo ? DEMO_STATES : this._hass.states;
+  }
+
   _esc(s) {
     return String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   }
@@ -301,4 +321,6 @@ window.customCards.push({
   type: "ups-card",
   name: "UPS",
   description: "UPS battery charge on a gauge ring with status, runtime and load",
+  preview: true,
+  documentationURL: "https://github.com/TGergely/ha_cards/blob/main/docs/cards/ups-card.md",
 });

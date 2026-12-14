@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+- Live preview in the Home Assistant card picker ('By card' tab). The preview uses your real water / UPS sensors when it finds them, otherwise sample values (`demo: true`, removed as soon as you pick an entity).
+
 ## 0.4.1
 - Visual editor for `water-meter-duo-card` and `ups-card` (entity pickers, dropdowns, language). The shared editor code is in `src/shared/editor.js`.
 
