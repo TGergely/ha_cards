@@ -1,8 +1,31 @@
 {
+  "shared": {
+    "period_24h": "24 hodín",
+    "period_7d": "7 dní",
+    "period_30d": "30 dní",
+    "period_day": "Deň",
+    "period_week": "Týždeň",
+    "period_month": "Mesiac",
+    "period_year": "Rok",
+    "open_in_ha": "Otvoriť v Home Assistant",
+    "close": "Zavrieť",
+    "loading": "Načítava sa…",
+    "no_data": "Pre toto obdobie nie sú údaje",
+    "error_loading": "História sa nepodarila načítať",
+    "total": "Spolu",
+    "average": "Priemer",
+    "highest": "Najviac",
+    "per_hour": "za hodinu",
+    "per_day": "za deň",
+    "per_month": "za mesiac",
+    "outages": "Výpadky",
+    "longest": "Najdlhší"
+  },
   "water-meter-duo-card": {
     "cold_title": "Studená voda",
     "hot_title": "Teplá voda",
-    "entity_not_found": "entita sa nenašla"
+    "entity_not_found": "entita sa nenašla",
+    "history_title": "Spotreba vody"
   },
   "ups-card": {
     "battery": "Batéria",
@@ -17,6 +40,10 @@
     "status_bypass": "Bypass",
     "status_overload": "Preťaženie",
     "status_unknown": "Neznámy",
-    "entity_not_found": "entita sa nenašla"
+    "entity_not_found": "entita sa nenašla",
+    "history_title": "História UPS",
+    "min_battery": "Najnižšia batéria",
+    "max_load": "Najvyššie zaťaženie",
+    "on_battery_period": "Na batérii"
   }
 }

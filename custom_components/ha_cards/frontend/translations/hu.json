@@ -1,8 +1,31 @@
 {
+  "shared": {
+    "period_24h": "24 óra",
+    "period_7d": "7 nap",
+    "period_30d": "30 nap",
+    "period_day": "Nap",
+    "period_week": "Hét",
+    "period_month": "Hónap",
+    "period_year": "Év",
+    "open_in_ha": "Megnyitás a Home Assistantban",
+    "close": "Bezárás",
+    "loading": "Betöltés…",
+    "no_data": "Nincs adat ehhez az időszakhoz",
+    "error_loading": "Az előzmények nem tölthetők be",
+    "total": "Összesen",
+    "average": "Átlag",
+    "highest": "Legmagasabb",
+    "per_hour": "óránként",
+    "per_day": "naponta",
+    "per_month": "havonta",
+    "outages": "Kimaradások",
+    "longest": "Leghosszabb"
+  },
   "water-meter-duo-card": {
     "cold_title": "Hideg víz",
     "hot_title": "Meleg víz",
-    "entity_not_found": "az entitás nem található"
+    "entity_not_found": "az entitás nem található",
+    "history_title": "Vízfogyasztás"
   },
   "ups-card": {
     "battery": "Akkumulátor",
@@ -17,6 +40,10 @@
     "status_bypass": "Bypass",
     "status_overload": "Túlterhelés",
     "status_unknown": "Ismeretlen",
-    "entity_not_found": "az entitás nem található"
+    "entity_not_found": "az entitás nem található",
+    "history_title": "UPS előzmények",
+    "min_battery": "Legalacsonyabb akku",
+    "max_load": "Legnagyobb terhelés",
+    "on_battery_period": "Akkumulátoron"
   }
 }

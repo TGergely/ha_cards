@@ -14,12 +14,16 @@
  *        # cold_unit / hot_unit: L        # only if the sensor has no unit (m3 or L)
  *        # language: sk                   # card language (en, sk, hu, ...); default = Home Assistant language, fallback English
  *        # show: both                     # both (default) | cold | hot  - which meter(s) the card shows
- *        # tap_to_switch: true            # tap the card to cycle both -> cold -> hot
+ *        # tap_action: history            # history (default): tap a meter to open its usage chart | none
+ *        # tap_to_switch: true            # tap the card (outside the meters) to cycle both -> cold -> hot
  *        # size: 320                    # max width in px (default 320)
  *
  * Colours follow the Home Assistant theme (light / dark).
  */
 import { getStrings } from "../shared/i18n.js";
+import { openHistory } from "../shared/history-dialog.js";
+import { barChart } from "../shared/chart.js";
+import { statsMetadata, statsPeriod, history, numeric, changeFromHistory, makeBuckets, bucketIndex } from "../shared/history-data.js";
 
 const WMD_COLD = "#38a3ff";
 const WMD_HOT = "#ff6a4d";
@@ -41,8 +45,14 @@ class WaterMeterDuoCard extends HTMLElement {
     this._langLoaded = null; // reload strings (the language option may have changed)
     this._mode = show; // both | cold | hot (tap_to_switch changes it at runtime)
     this._strips = null; // the card is drawn once the strings are loaded (see set hass)
-    this.onclick = config.tap_to_switch ? () => this._cycle() : null;
-    this.style.cursor = config.tap_to_switch ? "pointer" : "";
+    const historyOn = config.tap_action !== "none";
+    // tap a meter -> history chart of that meter; tap elsewhere -> cycle (tap_to_switch)
+    this.onclick = (ev) => {
+      const sect = historyOn && ev.target.closest && ev.target.closest(".sect");
+      if (sect) return this._openHistory(sect.classList.contains("cold") ? "c" : "h");
+      if (config.tap_to_switch) this._cycle();
+    };
+    this.style.cursor = historyOn || config.tap_to_switch ? "pointer" : "";
   }
 
   // tap: both -> cold -> hot -> both (only the meters that have an entity)
@@ -160,6 +170,69 @@ class WaterMeterDuoCard extends HTMLElement {
       this._strips.h[k] = this.querySelector("#h" + k);
     }
     this._sub = { c: this.querySelector("#cs"), h: this.querySelector("#hs") };
+  }
+
+  /* ---------- history dialog: usage per hour / day / month ---------- */
+  _openHistory(side) {
+    const c = this._config;
+    const t = this._t;
+    const hass = this._hass;
+    if (!hass) return;
+    const defs = [["c", "cold", WMD_COLD], ["h", "hot", WMD_HOT]]
+      .filter(([, n]) => c[n + "_entity"])
+      .map(([id, n, color]) => ({ id, entity: c[n + "_entity"], color, name: c[n + "_title"] || t[n + "_title"] || n }));
+    const spec = {
+      day: { kind: "hour", count: 24, per: t.per_hour },
+      week: { kind: "day", count: 7, per: t.per_day },
+      month: { kind: "day", count: 30, per: t.per_day },
+      year: { kind: "month", count: 12, per: t.per_month },
+    };
+    const lang = this._language();
+    const fmtVol = (l) => (l >= 1000 ? `${(l / 1000).toLocaleString(lang, { maximumFractionDigits: 2 })} m³` : `${Math.round(l).toLocaleString(lang)} L`);
+    const tapped = defs.find((d) => d.id === side) || defs[0];
+    openHistory({
+      hass, t, origin: this, title: t.history_title || "", moreInfo: tapped.entity, period: "week",
+      periods: [["day", t.period_day], ["week", t.period_week], ["month", t.period_month], ["year", t.period_year]].map(([key, label]) => ({ key, label })),
+      load: async (key) => {
+        const sp = spec[key];
+        const buckets = makeBuckets(sp.kind, sp.count);
+        const start = buckets[0].start;
+        const end = buckets[buckets.length - 1].end;
+        const ids = defs.map((d) => d.entity);
+        const [meta, stats] = await Promise.all([statsMetadata(hass, ids), statsPeriod(hass, ids, start, end, sp.kind, ["change"])]);
+        const values = {};
+        for (const d of defs) {
+          const st = hass.states[d.entity];
+          const unit = String((meta[d.entity] && meta[d.entity].statistics_unit_of_measurement) || (st && st.attributes.unit_of_measurement) || "m³").toLowerCase();
+          const f = unit === "l" || unit === "liter" || unit === "litre" ? 1 : 1000; // -> litres
+          const rows = stats[d.entity];
+          if (rows && rows.length) {
+            values[d.id] = new Array(buckets.length).fill(0);
+            rows.forEach((r) => { const i = bucketIndex(buckets, r.start); if (i >= 0) values[d.id][i] += (r.change || 0) * f; });
+          } else {
+            // no long-term statistics for this sensor: derive the usage from the state history
+            const h = await history(hass, [d.entity], start, end);
+            values[d.id] = changeFromHistory(numeric(h[d.entity]).map(([tm, v]) => [tm, v * f]), buckets);
+          }
+        }
+        const sum = (a) => a.reduce((x, y) => x + y, 0);
+        const all = buckets.map((_, i) => defs.reduce((a, d) => a + values[d.id][i], 0));
+        const summary = defs.map((d) => ({ label: `${t.total} · ${d.name}`, value: fmtVol(sum(values[d.id])), color: d.color }));
+        summary.push({ label: `${t.average} (${sp.per})`, value: fmtVol(sum(all) / buckets.length) });
+        summary.push({ label: `${t.highest} (${sp.per})`, value: fmtVol(Math.max(...all)) });
+        return {
+          summary,
+          draw: (host) => (all.some((v) => v > 0)
+            ? barChart(host, {
+                lang, kind: sp.kind, buckets,
+                series: defs.map((d) => ({ id: d.id, name: d.name, color: d.color, values: values[d.id] })),
+                units: [{ name: "L", div: 1, dec: 0, upTo: 1000 }, { name: "m³", div: 1000, dec: 2 }],
+                hidden: defs.length > 1 ? defs.filter((d) => d !== tapped).map((d) => d.id) : [],
+              })
+            : false),
+        };
+      },
+    });
   }
 
   _esc(s) {

@@ -10,6 +10,7 @@
  *        # runtime_entity: sensor.ups_battery_runtime   # remaining runtime (s / min / h)
  *        # load_entity: sensor.ups_load                 # percent, shown as a blue inner ring
  *        # input_voltage_entity: sensor.ups_input_voltage
+ *        # tap_action: history                          # history (default): tap the card to open the history chart | none
  *        # runtime_unit: s                              # s | min | h, only if the runtime sensor has no unit (default min)
  *        # title: UPS                                   # default: translated into the card language
  *        # language: sk                                 # card language (en, sk, hu, ...); default = Home Assistant language
@@ -18,6 +19,9 @@
  * Colours follow the Home Assistant theme (light / dark).
  */
 import { getStrings } from "../shared/i18n.js";
+import { openHistory } from "../shared/history-dialog.js";
+import { lineChart } from "../shared/chart.js";
+import { statsMetadata, statsPeriod, history, numeric, downsample } from "../shared/history-data.js";
 
 const UPS_OK = "#34c27a";
 const UPS_WARN = "#ffb020";
@@ -31,6 +35,11 @@ class UpsCard extends HTMLElement {
   setConfig(config) {
     if (!config || !config.battery_entity) throw new Error("ups-card: 'battery_entity' is required");
     this._config = Object.assign({ size: 320 }, config);
+    const historyOn = config.tap_action !== "none";
+    this.onclick = historyOn ? () => this._openHistory() : null;
+    this.onkeydown = historyOn ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this._openHistory(); } } : null;
+    this.style.cursor = historyOn ? "pointer" : "";
+    if (historyOn) { this.tabIndex = 0; this.setAttribute("role", "button"); } else { this.removeAttribute("tabindex"); this.removeAttribute("role"); }
     this._t = {};
     this._langLoaded = null; // reload strings (the language option may have changed)
     this._built = false;
@@ -191,6 +200,74 @@ class UpsCard extends HTMLElement {
       parts.push(`${this._esc(t.input || "")} <b>${v === null ? "–" : Math.round(v) + " V"}</b>`);
     }
     if (e.ld) e.ld.innerHTML = parts.join(" · ");
+  }
+
+  /* ---------- history dialog: battery, load and runtime over time ---------- */
+  _openHistory() {
+    const c = this._config;
+    const t = this._t;
+    const hass = this._hass;
+    if (!hass) return;
+    const lang = this._language();
+    const dur = (ms) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+    openHistory({
+      hass, t, origin: this, title: t.history_title || "", moreInfo: c.battery_entity, period: "24h",
+      periods: [["24h", t.period_24h], ["7d", t.period_7d], ["30d", t.period_30d]].map(([key, label]) => ({ key, label })),
+      load: async (key) => {
+        const end = Date.now();
+        const start = end - { "24h": 24, "7d": 168, "30d": 720 }[key] * 3600e3;
+        const defs = [
+          { id: "b", entity: c.battery_entity, name: t.battery, color: UPS_OK, axis: "left", unit: "%", dec: 0 },
+          c.load_entity && { id: "l", entity: c.load_entity, name: t.load, color: UPS_LOAD, axis: "left", unit: "%", dec: 0 },
+          c.runtime_entity && { id: "r", entity: c.runtime_entity, name: t.runtime, color: UPS_WARN, axis: "right", unit: "min", dec: 0, runtime: true },
+        ].filter(Boolean);
+        const ids = defs.map((d) => d.entity);
+        const meta = key === "24h" ? {} : await statsMetadata(hass, ids);
+        const series = [];
+        for (const d of defs) {
+          let pts = [];
+          if (key !== "24h") {
+            const rows = (await statsPeriod(hass, [d.entity], start, end, "hour", ["mean"]))[d.entity] || [];
+            pts = rows.filter((r) => r.mean !== null && r.mean !== undefined).map((r) => [r.start + 1800e3, r.mean]);
+          }
+          if (!pts.length) pts = downsample(numeric((await history(hass, [d.entity], start, end))[d.entity]), 300);
+          if (d.runtime) {
+            const st = hass.states[d.entity];
+            const unit = String((meta[d.entity] && meta[d.entity].statistics_unit_of_measurement) || (st && st.attributes.unit_of_measurement) || c.runtime_unit || "min").toLowerCase();
+            const f = (SECONDS[unit] || 60) / 60;
+            pts = pts.map(([tm, v]) => [tm, v * f]);
+          }
+          series.push({ ...d, points: pts });
+        }
+        // periods on battery (from the status sensor): shaded in the chart, counted in the summary
+        const shades = [];
+        if (c.status_entity) {
+          const h = (await history(hass, [c.status_entity], start, end))[c.status_entity];
+          h.forEach(([tm, s], i) => {
+            const k = this._status(s);
+            if (k && (k.key === "status_on_battery" || k.key === "status_low_battery")) {
+              const to = i + 1 < h.length ? h[i + 1][0] : end;
+              const last = shades[shades.length - 1];
+              if (last && last.to >= tm) last.to = to; else shades.push({ from: tm, to, color: UPS_WARN, label: t.on_battery_period });
+            }
+          });
+        }
+        const vals = (id) => (series.find((s) => s.id === id) || { points: [] }).points.map((p) => p[1]);
+        const summary = [];
+        if (vals("b").length) summary.push({ label: t.min_battery, value: `${Math.round(Math.min(...vals("b")))} %`, color: UPS_OK });
+        if (vals("l").length) summary.push({ label: t.max_load, value: `${Math.round(Math.max(...vals("l")))} %`, color: UPS_LOAD });
+        if (c.status_entity) {
+          summary.push({ label: t.outages, value: String(shades.length) });
+          if (shades.length) summary.push({ label: t.longest, value: dur(Math.max(...shades.map((s) => s.to - s.from))) });
+        }
+        return {
+          summary,
+          draw: (host) => (series.some((s) => s.points.length)
+            ? lineChart(host, { lang, from: start, to: end, series, shades, left: { min: 0, max: 100, unit: "%" }, right: { min: 0, unit: "min" } })
+            : false),
+        };
+      },
+    });
   }
 
   _esc(s) {

@@ -24,3 +24,7 @@ User-visible texts of a card go into `frontend/translations/en.json` under the c
 3. Run `python scripts/cards.py check` (it reports missing or unknown keys) and open a pull request.
 
 No code changes are needed: the card loads the file for the chosen language by its name.
+
+## History dialog
+
+Cards that show a measured value open a history dialog when tapped. Use `openHistory()` from `frontend/shared/history-dialog.js` with `barChart()` or `lineChart()` from `frontend/shared/chart.js` and the data helpers in `frontend/shared/history-data.js`; see `ups-card.js` and `water-meter-duo-card.js`. Texts shared by all dialogs are under `shared` in `translations/en.json`.

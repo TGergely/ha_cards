@@ -1,8 +1,31 @@
 {
+  "shared": {
+    "period_24h": "24 hours",
+    "period_7d": "7 days",
+    "period_30d": "30 days",
+    "period_day": "Day",
+    "period_week": "Week",
+    "period_month": "Month",
+    "period_year": "Year",
+    "open_in_ha": "Open in Home Assistant",
+    "close": "Close",
+    "loading": "Loading…",
+    "no_data": "No data for this period",
+    "error_loading": "Could not load the history",
+    "total": "Total",
+    "average": "Average",
+    "highest": "Highest",
+    "per_hour": "per hour",
+    "per_day": "per day",
+    "per_month": "per month",
+    "outages": "Outages",
+    "longest": "Longest"
+  },
   "water-meter-duo-card": {
     "cold_title": "Cold water",
     "hot_title": "Hot water",
-    "entity_not_found": "entity not found"
+    "entity_not_found": "entity not found",
+    "history_title": "Water usage"
   },
   "ups-card": {
     "battery": "Battery",
@@ -17,6 +40,10 @@
     "status_bypass": "Bypass",
     "status_overload": "Overload",
     "status_unknown": "Unknown",
-    "entity_not_found": "entity not found"
+    "entity_not_found": "entity not found",
+    "history_title": "UPS history",
+    "min_battery": "Lowest battery",
+    "max_load": "Highest load",
+    "on_battery_period": "On battery"
   }
 }

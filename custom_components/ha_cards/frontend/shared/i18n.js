@@ -18,12 +18,16 @@ function loadFile(code) {
   return files[code];
 }
 
-/** Strings of one card in the given language ("sk", "hu", "pt-BR", ...), English fills the gaps. */
+/**
+ * Strings of one card in the given language ("sk", "hu", "pt-BR", ...), English fills the gaps.
+ * Texts used by several cards (history dialog) live under "shared" and are merged underneath.
+ */
 export async function getStrings(card, language) {
   const code = String(language || "en").toLowerCase();
   const wanted = [...new Set([code, code.split("-")[0]])].filter((c) => c !== "en");
   const [en, ...others] = await Promise.all([loadFile("en"), ...wanted.map(loadFile)]);
-  let strings = { ...((en && en[card]) || {}) };
-  for (const file of others.reverse()) strings = { ...strings, ...((file && file[card]) || {}) };
+  const pick = (file) => ({ ...((file && file.shared) || {}), ...((file && file[card]) || {}) });
+  let strings = pick(en);
+  for (const file of others.reverse()) strings = { ...strings, ...pick(file) };
   return strings;
 }
