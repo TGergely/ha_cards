@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- HA Cards is now a **dashboard** repository instead of an integration: no restart, no setup step, the Marketplace adds the dashboard resource itself. The cards are built into one file, `dist/ha_cards.js` (`python scripts/build.py`).
+- The Python integration was removed. If you installed an earlier version, uninstall it first and install HA Cards again as a dashboard (see README).
+- Cards and options are unchanged.
+
 ## 0.3.0
 - History dialog (tap a value): usage bars per hour / day / month for `water-meter-duo-card`, battery / load / runtime lines with outages for `ups-card`. Option `tap_action: none` turns it off.
 - Shared chart and dialog code in `frontend/shared/` for future cards.

@@ -13,17 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: python scripts/cards.py check
 
-  hassfest:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: home-assistant/actions/hassfest@master
-
   hacs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: hacs/action@main
         with:
-          category: integration
-          ignore: brands # temporary: remove once custom_components/ha_cards/brand/icon.png is added
+          category: plugin

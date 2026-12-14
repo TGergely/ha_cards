@@ -4,7 +4,7 @@ A growing collection of Lovelace dashboard cards, installed once through the Hom
 
 **[Cards](#cards)** · **[Install](#install)** · **[Languages](#languages)** · **[Updating](#updating)** · **[Contributing](CONTRIBUTING.md)**
 
-This integration only provides the cards. It has no settings and creates no entities. Your sensors stay as they are.
+HA Cards is a **dashboard** repository: it only provides cards. No restart, no integration to set up, no entities are created. Your sensors stay as they are.
 
 ## Cards
 
@@ -39,12 +39,21 @@ More cards will be added. See [CONTRIBUTING.md](CONTRIBUTING.md) for how a card 
 **Home Assistant 2026.11 or newer (Marketplace)**
 
 1. Open **Settings → Marketplace** and accept the community-content warning.
-2. Select **Add from link** (upper right), enter `TGergely/ha_cards` under **GitHub link** and select **Add**. If asked for the type, choose **Integration**.
+2. Select **Add from link** (upper right), enter `TGergely/ha_cards` under **GitHub link** and select **Add**. If asked for the type, choose **Dashboard**.
 3. Open **HA Cards** in the list and select **Install**.
-4. Finish the setup that opens, or add it under **Settings → Devices & services → Add integration → HA Cards**. One click, nothing to fill in.
-5. Reload your browser tab. All cards load on every dashboard by themselves, so there is no dashboard resource to add.
+4. Reload your browser tab. The Marketplace has added the dashboard resource itself, so the cards are ready in the card picker.
 
-**Older versions (HACS)**: in HACS use **three dots → Custom repositories**, add `https://github.com/TGergely/ha_cards` as type **Integration**, download it, restart Home Assistant, then continue with step 4.
+**Older versions (HACS)**: in HACS use **three dots → Custom repositories**, add `https://github.com/TGergely/ha_cards` as type **Dashboard**, download it and reload your browser tab.
+
+**YAML dashboards:** if you manage dashboard resources in YAML, the Marketplace cannot add the resource. Add it yourself:
+
+```yaml
+resources:
+  - url: /local/community/ha_cards/ha_cards.js
+    type: module
+```
+
+**Coming from version 0.3 or older:** those versions were an integration. Remove the **HA Cards** integration in **Settings → Devices & services** and uninstall it in the Marketplace (or HACS) first, then install it again as above.
 
 ## Languages
 
@@ -52,20 +61,18 @@ Cards are in English. Each card has a `language` option (for example `language: 
 
 ## Updating
 
-Update in the Marketplace (or HACS) and reload the browser tab. The frontend files are served with an ETag, so a new version is picked up without restarting Home Assistant.
+Update in the Marketplace (or HACS) and reload the browser tab. No restart is needed. If the old version stays, do a hard refresh (Ctrl+F5).
 
 <!-- ha-marketplace:exclude-start -->
 ## Project layout
 
 ```
-custom_components/ha_cards/
-  __init__.py, config_flow.py, const.py, manifest.json   integration (serves the frontend)
-  frontend/index.js                                       entry, imports every card
-  frontend/cards/                                         one file per card
-  frontend/translations/                                  one JSON file per language
-  frontend/shared/                                        helpers shared by all cards
-docs/cards/                                               one doc page per card
-cards.json                                                card index (README table is generated from it)
+src/cards/            one file per card
+src/shared/           helpers shared by all cards (charts, history dialog, translations loader)
+src/translations/     one JSON file per language
+dist/ha_cards.js      all cards in one file, built by scripts/build.py (this is what gets installed)
+docs/cards/           one doc page per card
+cards.json            card index (the README card menu is generated from it)
 ```
 <!-- ha-marketplace:exclude-end -->
 

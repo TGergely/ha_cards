@@ -275,7 +275,7 @@ class UpsCard extends HTMLElement {
   }
 }
 
-customElements.define("ups-card", UpsCard);
+if (!customElements.get("ups-card")) customElements.define("ups-card", UpsCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "ups-card",

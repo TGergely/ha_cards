@@ -2,4 +2,4 @@ __pycache__/
 *.pyc
 communication/
 _dev/
-custom_components/ha_cards/brand/
+custom_components/

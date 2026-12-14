@@ -299,7 +299,7 @@ class WaterMeterDuoCard extends HTMLElement {
   }
 }
 
-customElements.define("water-meter-duo-card", WaterMeterDuoCard);
+if (!customElements.get("water-meter-duo-card")) customElements.define("water-meter-duo-card", WaterMeterDuoCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "water-meter-duo-card",

@@ -1,13 +1,13 @@
 """Card index tool.  cards.json is the single list of cards.
 
-  python scripts/cards.py check    fail if a card lacks its file, import, doc, screenshot or README row
+  python scripts/cards.py check    fail if a card lacks its file, doc, screenshot or README row, or dist/ha_cards.js is stale
   python scripts/cards.py readme   regenerate the card table in README.md
 """
 import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONT = ROOT / "custom_components" / "ha_cards" / "frontend"
+SRC = ROOT / "src"
 START, END = "<!-- cards:start -->", "<!-- cards:end -->"
 
 
@@ -51,31 +51,33 @@ def readme_text():
 
 
 def check():
-    errors, index = [], (FRONT / "index.js").read_text(encoding="utf8")
+    errors = []
     names = [c["name"] for c in cards()]
     for c in cards():
         n = c["name"]
         if not c.get("category"):
             errors.append(f"{n}: missing category in cards.json")
-        for label, path in (("card file", FRONT / "cards" / f"{n}.js"),
+        for label, path in (("card file", SRC / "cards" / f"{n}.js"),
                             ("doc page", ROOT / "docs" / "cards" / f"{n}.md"),
                             ("screenshot", ROOT / c["screenshot"])):
             if not path.is_file():
                 errors.append(f"{n}: missing {label} {path.relative_to(ROOT)}")
-        if f'import "./cards/{n}.js";' not in index:
-            errors.append(f"{n}: not imported in frontend/index.js")
-    for f in (FRONT / "cards").glob("*.js"):
+    for f in (SRC / "cards").glob("*.js"):
         if f.stem not in names:
             errors.append(f"{f.name}: card file not listed in cards.json")
     if (ROOT / "README.md").read_text(encoding="utf8") != readme_text():
         errors.append("README card table is out of date: run python scripts/cards.py readme")
     errors += check_translations(names)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build
+    if not build.DIST.is_file() or build.DIST.read_text(encoding="utf8") != build.build_bundle():
+        errors.append("dist/ha_cards.js is out of date: run python scripts/build.py")
     return errors
 
 
 def check_translations(names):
     """Every language file must be valid JSON and have exactly the keys of en.json."""
-    errors, tdir = [], FRONT / "translations"
+    errors, tdir = [], SRC / "translations"
     try:
         en = json.loads((tdir / "en.json").read_text(encoding="utf8"))
     except (OSError, ValueError) as e:
