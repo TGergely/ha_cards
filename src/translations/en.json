@@ -26,7 +26,8 @@
     "editor_language": "Card language",
     "editor_tap_action": "Tap action",
     "editor_size": "Maximum width",
-    "editor_title": "Title"
+    "editor_title": "Title",
+    "period_90d": "90 days"
   },
   "water-meter-duo-card": {
     "cold_title": "Cold water",
@@ -71,5 +72,43 @@
     "editor_load_entity": "Load",
     "editor_input_voltage_entity": "Input voltage",
     "editor_runtime_unit": "Runtime unit"
+  },
+  "battery-devices-card": {
+    "title": "Batteries",
+    "low_count": "{n} low",
+    "last_seen": "Last seen",
+    "signal": "Signal",
+    "unavailable": "Unavailable",
+    "battery_low": "Low",
+    "battery_ok": "OK",
+    "entity_not_found": "entity not found",
+    "no_devices": "No devices yet. Open the card editor and add a device.",
+    "editor_devices": "Devices",
+    "editor_item": "Device",
+    "editor_add_item": "Add device",
+    "editor_remove_item": "Remove device",
+    "editor_move_up": "Move up",
+    "editor_move_down": "Move down",
+    "editor_battery_entity": "Battery sensor",
+    "editor_link_quality_entity": "Link quality sensor",
+    "editor_last_seen_entity": "Last seen sensor",
+    "editor_name": "Name",
+    "editor_icon": "Icon",
+    "editor_sort": "Sort",
+    "editor_sort_config": "As configured",
+    "editor_sort_battery": "Lowest battery first",
+    "editor_sort_name": "Name",
+    "editor_sort_last_seen": "Longest unseen first",
+    "editor_low_threshold": "Low battery below",
+    "editor_stale_hours": "Not seen for (hours, 0 = off)",
+    "editor_show_link_quality": "Show link quality",
+    "editor_show_last_seen": "Show last seen",
+    "editor_tap_more_info": "More info dialog",
+    "history_title": "Battery history",
+    "battery": "Battery",
+    "link_quality": "Link quality",
+    "now": "Now",
+    "min_battery": "Lowest",
+    "avg_signal": "Average signal"
   }
 }

@@ -26,7 +26,8 @@
     "editor_language": "Jazyk karty",
     "editor_tap_action": "Akcia po ťuknutí",
     "editor_size": "Maximálna šírka",
-    "editor_title": "Názov"
+    "editor_title": "Názov",
+    "period_90d": "90 dní"
   },
   "water-meter-duo-card": {
     "cold_title": "Studená voda",
@@ -71,5 +72,43 @@
     "editor_load_entity": "Zaťaženie",
     "editor_input_voltage_entity": "Vstupné napätie",
     "editor_runtime_unit": "Jednotka výdrže"
+  },
+  "battery-devices-card": {
+    "title": "Batérie",
+    "low_count": "{n} slabých",
+    "last_seen": "Naposledy videné",
+    "signal": "Signál",
+    "unavailable": "Nedostupné",
+    "battery_low": "Slabá",
+    "battery_ok": "OK",
+    "entity_not_found": "entita sa nenašla",
+    "no_devices": "Zatiaľ žiadne zariadenia. Otvorte editor karty a pridajte zariadenie.",
+    "editor_devices": "Zariadenia",
+    "editor_item": "Zariadenie",
+    "editor_add_item": "Pridať zariadenie",
+    "editor_remove_item": "Odstrániť zariadenie",
+    "editor_move_up": "Posunúť vyššie",
+    "editor_move_down": "Posunúť nižšie",
+    "editor_battery_entity": "Senzor batérie",
+    "editor_link_quality_entity": "Senzor kvality spojenia",
+    "editor_last_seen_entity": "Senzor posledného kontaktu",
+    "editor_name": "Názov",
+    "editor_icon": "Ikona",
+    "editor_sort": "Zoradenie",
+    "editor_sort_config": "Podľa nastavenia",
+    "editor_sort_battery": "Najslabšia batéria prvá",
+    "editor_sort_name": "Názov",
+    "editor_sort_last_seen": "Najdlhšie nevidené prvé",
+    "editor_low_threshold": "Slabá batéria pod",
+    "editor_stale_hours": "Nevidené viac ako (hodín, 0 = vypnuté)",
+    "editor_show_link_quality": "Zobraziť kvalitu spojenia",
+    "editor_show_last_seen": "Zobraziť posledný kontakt",
+    "editor_tap_more_info": "Dialóg s podrobnosťami",
+    "history_title": "História batérie",
+    "battery": "Batéria",
+    "link_quality": "Kvalita spojenia",
+    "now": "Teraz",
+    "min_battery": "Najnižšia",
+    "avg_signal": "Priemerný signál"
   }
 }

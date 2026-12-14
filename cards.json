@@ -12,5 +12,12 @@
     "description": "Battery charge on a gauge ring with status, runtime and load",
     "screenshot": "docs/images/ups-card.png",
     "category": "Power"
+  },
+  {
+    "name": "battery-devices-card",
+    "title": "Battery devices",
+    "description": "Battery powered devices in one list: custom icon, battery level, link quality and last seen",
+    "screenshot": "docs/images/battery-devices-card.png",
+    "category": "Devices"
   }
 ]

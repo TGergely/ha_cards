@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+- New card: `battery-devices-card`, a list of battery powered devices with a custom icon, battery level, link quality and last seen for each device. Tap a device for a history chart (battery and link quality, 7 / 30 / 90 days, other devices switchable). Sorting, low battery count, stale device warning, visual editor with an add / remove / reorder device list.
+- The shared editor (`src/shared/editor.js`) can now show a list of items, one collapsible form per item.
+
 ## 0.4.2
 - Live preview in the Home Assistant card picker ('By card' tab). The preview uses your real water / UPS sensors when it finds them, otherwise sample values (`demo: true`, removed as soon as you pick an entity).
 

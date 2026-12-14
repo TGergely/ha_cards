@@ -9,7 +9,7 @@ HA Cards is a **dashboard** repository: it only provides cards. No restart, no i
 ## Cards
 
 <!-- cards:start -->
-**Card types:** **[Water](#water)** · **[Power](#power)**
+**Card types:** **[Water](#water)** · **[Power](#power)** · **[Devices](#devices)**
 
 ### Water
 
@@ -30,6 +30,16 @@ Battery charge on a gauge ring with status, runtime and load. Card type: `custom
 <a href="docs/cards/ups-card.md"><img src="docs/images/ups-card.png" width="460" alt="UPS"></a>
 
 [Options and examples](docs/cards/ups-card.md)
+
+### Devices
+
+#### Battery devices
+
+Battery powered devices in one list: custom icon, battery level, link quality and last seen. Card type: `custom:battery-devices-card`
+
+<a href="docs/cards/battery-devices-card.md"><img src="docs/images/battery-devices-card.png" width="460" alt="Battery devices"></a>
+
+[Options and examples](docs/cards/battery-devices-card.md)
 <!-- cards:end -->
 
 More cards will be added. See [CONTRIBUTING.md](CONTRIBUTING.md) for how a card is added.

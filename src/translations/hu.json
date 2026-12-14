@@ -26,7 +26,8 @@
     "editor_language": "A kártya nyelve",
     "editor_tap_action": "Koppintás művelete",
     "editor_size": "Maximális szélesség",
-    "editor_title": "Cím"
+    "editor_title": "Cím",
+    "period_90d": "90 nap"
   },
   "water-meter-duo-card": {
     "cold_title": "Hideg víz",
@@ -71,5 +72,43 @@
     "editor_load_entity": "Terhelés",
     "editor_input_voltage_entity": "Bemeneti feszültség",
     "editor_runtime_unit": "Üzemidő mértékegysége"
+  },
+  "battery-devices-card": {
+    "title": "Elemek",
+    "low_count": "{n} gyenge",
+    "last_seen": "Utoljára látva",
+    "signal": "Jel",
+    "unavailable": "Nem elérhető",
+    "battery_low": "Gyenge",
+    "battery_ok": "OK",
+    "entity_not_found": "az entitás nem található",
+    "no_devices": "Még nincs eszköz. Nyissa meg a kártya szerkesztőjét, és adjon hozzá egyet.",
+    "editor_devices": "Eszközök",
+    "editor_item": "Eszköz",
+    "editor_add_item": "Eszköz hozzáadása",
+    "editor_remove_item": "Eszköz eltávolítása",
+    "editor_move_up": "Feljebb",
+    "editor_move_down": "Lejjebb",
+    "editor_battery_entity": "Elem érzékelő",
+    "editor_link_quality_entity": "Kapcsolatminőség érzékelő",
+    "editor_last_seen_entity": "Utolsó kapcsolat érzékelő",
+    "editor_name": "Név",
+    "editor_icon": "Ikon",
+    "editor_sort": "Rendezés",
+    "editor_sort_config": "Beállított sorrend",
+    "editor_sort_battery": "Leggyengébb elem elöl",
+    "editor_sort_name": "Név",
+    "editor_sort_last_seen": "Legrégebben látott elöl",
+    "editor_low_threshold": "Gyenge elem ez alatt",
+    "editor_stale_hours": "Nem látott ennyi órája (0 = ki)",
+    "editor_show_link_quality": "Kapcsolatminőség megjelenítése",
+    "editor_show_last_seen": "Utolsó kapcsolat megjelenítése",
+    "editor_tap_more_info": "Részletek ablak",
+    "history_title": "Elem előzmények",
+    "battery": "Elem",
+    "link_quality": "Kapcsolatminőség",
+    "now": "Most",
+    "min_battery": "Legalacsonyabb",
+    "avg_signal": "Átlagos jel"
   }
 }
