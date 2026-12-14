@@ -148,6 +148,7 @@ class BatteryDevicesCard extends HTMLElement {
     this.innerHTML = `
       <ha-card>
         <style>
+          battery-devices-card {
           .bd { max-width:${Number(c.size) ? Number(c.size) + "px" : "none"}; margin:0 auto; padding:6px 0 8px; font-family:${font}; color:var(--primary-text-color); }
           .hd { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 16px 6px; }
           .hd .tt { font-size:16px; font-weight:600; }
@@ -167,6 +168,7 @@ class BatteryDevicesCard extends HTMLElement {
           .trk { margin-top:5px; height:4px; border-radius:2px; background:var(--divider-color, rgba(128,128,128,.35)); overflow:hidden; }
           .fil { height:100%; border-radius:2px; transition:width .6s cubic-bezier(.3,.7,.2,1); }
           .msg { padding:12px 16px; color:var(--secondary-text-color); font-size:14px; }
+        }
         </style>
         <div class="bd" id="bd"></div>
       </ha-card>`;

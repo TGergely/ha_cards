@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+- Fix: card styles leaked into other cards on the same dashboard (for example the "last seen" line of the water card was no longer centred when a battery card was present). Every card's CSS is now scoped to its own element.
+
 ## 0.5.0
 - New card: `battery-devices-card`, a list of battery powered devices with a custom icon, battery level, link quality and last seen for each device. Tap a device for a history chart (battery and link quality, 7 / 30 / 90 days, other devices switchable). Sorting, low battery count, stale device warning, visual editor with an add / remove / reorder device list.
 - The shared editor (`src/shared/editor.js`) can now show a list of items, one collapsible form per item.

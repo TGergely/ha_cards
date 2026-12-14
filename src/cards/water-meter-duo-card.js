@@ -151,6 +151,7 @@ class WaterMeterDuoCard extends HTMLElement {
     this.innerHTML = `
       <ha-card>
         <style>
+          water-meter-duo-card {
           .wmd-wrap { position:relative; width:100%; max-width:${Number(c.size) || 320}px; margin:12px auto; aspect-ratio:1/1; container-type:inline-size; }
           .wmd-wrap svg { position:absolute; inset:0; width:100%; height:100%; }
           .ring-in { fill:none; stroke:var(--divider-color, rgba(128,128,128,.35)); stroke-width:1; }
@@ -171,6 +172,7 @@ class WaterMeterDuoCard extends HTMLElement {
           .strip > div { height:calc(100% / 11); display:flex; align-items:center; justify-content:center;
                          font:600 6.6cqw/1 var(--paper-font-body1_-_font-family, "Segoe UI", Roboto, Arial, sans-serif); }
           .err { color:#d12a14 !important; }
+        }
         </style>
         <div class="wmd-wrap">
           <svg viewBox="0 0 290 290" xmlns="http://www.w3.org/2000/svg">

@@ -107,6 +107,7 @@ class UpsCard extends HTMLElement {
     this.innerHTML = `
       <ha-card>
         <style>
+          ups-card {
           .ups-wrap { position:relative; width:100%; max-width:${Number(c.size) || 320}px; margin:12px auto; aspect-ratio:1/1; container-type:inline-size; font-family:${font}; }
           .ups-wrap svg { position:absolute; inset:0; width:100%; height:100%; }
           .mid { position:absolute; left:0; right:0; top:47%; transform:translateY(-50%); text-align:center; color:var(--primary-text-color); }
@@ -118,6 +119,7 @@ class UpsCard extends HTMLElement {
           .row b { color:var(--primary-text-color); font-weight:600; }
           .row.load b { color:${UPS_LOAD}; }
           .err { color:#d12a14 !important; }
+        }
         </style>
         <div class="ups-wrap">
           <svg viewBox="0 0 290 290" xmlns="http://www.w3.org/2000/svg">
