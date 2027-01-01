@@ -19,5 +19,12 @@
     "description": "Battery powered devices in one list: custom icon, battery level, link quality and last seen",
     "screenshot": "docs/images/battery-devices-card.png",
     "category": "Devices"
+  },
+  {
+    "name": "appliance-cycles-card",
+    "title": "Appliance cycles",
+    "description": "When each appliance ran: start, finish and length of the last run, from the power of a smart plug",
+    "screenshot": "docs/images/appliance-cycles-card.png",
+    "category": "Power"
   }
 ]

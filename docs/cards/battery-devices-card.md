@@ -28,6 +28,7 @@ devices:
 |---|---|---|
 | `devices` | yes | List of devices, see below |
 | `title` | no | Card title (default "Batteries" in the card language) |
+| `show_title` | no | `false` hides the title (default `true`). The low battery badge stays |
 | `sort` | no | `config` (default, as listed), `battery` (lowest first), `name`, `last_seen` (longest unseen first) |
 | `low_threshold` | no | Percent. Red below this value, amber below twice this value (default 20) |
 | `stale_hours` | no | A device not seen for longer than this is shown in amber. `0` turns it off (default 24) |

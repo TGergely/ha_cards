@@ -11,6 +11,7 @@
  *            last_seen_entity: sensor.door_last_seen        # optional: timestamp; default = last update of the battery sensor
  *          - sensor.other_battery                           # short form: only the battery sensor
  *        # optional:
+ *        # show_title: true                               # false hides the title
  *        # title: Batteries                                 # default: translated into the card language
  *        # sort: config                                     # config (default) | battery (lowest first) | name | last_seen (longest unseen first)
  *        # low_threshold: 20                                # percent: red below, amber below twice this value (default 20)
@@ -330,7 +331,7 @@ class BatteryDevicesCard extends HTMLElement {
     this._ids = rows.map((r) => r.d.battery_entity);
 
     const lowCount = rows.filter((r) => r.kind === "low").length;
-    const title = c.title === undefined ? t.title || "" : c.title;
+    const title = c.show_title === false ? "" : c.title === undefined ? t.title || "" : c.title;
     const head = title || lowCount
       ? `<div class="hd"><span class="tt">${this._esc(title)}</span>${lowCount ? `<span class="low">${this._esc((t.low_count || "{n} low").replace("{n}", lowCount))}</span>` : ""}</div>`
       : "";
@@ -376,6 +377,7 @@ defineEditor(
   (t, lang) => [
     { type: "grid", name: "", schema: [
       { name: "title", selector: { text: {} } },
+      { name: "show_title", default: true, selector: { boolean: {} } },
       { name: "sort", default: "config", selector: selectOptions([
         ["config", t.editor_sort_config || "As configured"], ["battery", t.editor_sort_battery || "Lowest battery first"],
         ["name", t.editor_sort_name || "Name"], ["last_seen", t.editor_sort_last_seen || "Longest unseen first"]]) },

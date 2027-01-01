@@ -12,6 +12,7 @@
  *        # input_voltage_entity: sensor.ups_input_voltage
  *        # tap_action: history                          # history (default): tap the card to open the history chart | none
  *        # runtime_unit: s                              # s | min | h, only if the runtime sensor has no unit (default min)
+ *        # show_title: true                              # false hides the label above the number
  *        # title: UPS                                   # default: translated into the card language
  *        # language: sk                                 # card language (en, sk, hu, ...); default = Home Assistant language
  *        # size: 320                                    # max width in px (default 320)
@@ -195,7 +196,7 @@ class UpsCard extends HTMLElement {
     const level = batt === null ? UPS_OK : batt < 20 ? UPS_BAD : batt < 50 ? UPS_WARN : UPS_OK;
     const color = status && (status.color === UPS_BAD || status.color === UPS_WARN) ? status.color : level;
 
-    e.lbl.textContent = c.title || t.battery || "";
+    e.lbl.textContent = c.show_title === false ? "" : c.title || t.battery || "";
     e.v.textContent = batt === null ? "–" : String(Math.round(batt));
     this._arc("g1", batt === null ? 0 : batt / 100, R_OUT, color);
 
@@ -310,6 +311,7 @@ defineEditor("ups-card-editor", "ups-card", (t, lang) => [
   entity("input_voltage_entity"),
   { type: "grid", name: "", schema: [
     { name: "title", selector: { text: {} } },
+    { name: "show_title", default: true, selector: { boolean: {} } },
     { name: "runtime_unit", selector: selectOptions([["", t.editor_auto || "Automatic"], ["s", "s"], ["min", "min"], ["h", "h"]]) },
   ] },
   { name: "language", selector: languageSelector(t, lang) },

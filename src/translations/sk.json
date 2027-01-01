@@ -27,7 +27,8 @@
     "editor_tap_action": "Akcia po ťuknutí",
     "editor_size": "Maximálna šírka",
     "editor_title": "Názov",
-    "period_90d": "90 dní"
+    "period_90d": "90 dní",
+    "editor_show_title": "Zobraziť názov"
   },
   "water-meter-duo-card": {
     "cold_title": "Studená voda",
@@ -110,5 +111,33 @@
     "now": "Teraz",
     "min_battery": "Najnižšia",
     "avg_signal": "Priemerný signál"
+  },
+  "appliance-cycles-card": {
+    "title": "Spotrebiče",
+    "running_count": "{n} beží",
+    "running_since": "Beží od",
+    "paused_since": "Pauza od",
+    "finished_at": "Skončil",
+    "no_run": "Žiadny beh za posledných {h} h",
+    "last_run": "Posledný beh",
+    "dur_hm": "{h} h {m} min",
+    "dur_m": "{m} min",
+    "yesterday": "Včera",
+    "entity_not_found": "entita nenájdená",
+    "no_devices": "Zatiaľ žiadne zariadenia. Otvorte editor karty a pridajte zásuvku.",
+    "editor_devices": "Zariadenia",
+    "editor_item": "Zariadenie",
+    "editor_add_item": "Pridať zariadenie",
+    "editor_remove_item": "Odstrániť zariadenie",
+    "editor_move_up": "Posunúť hore",
+    "editor_move_down": "Posunúť dole",
+    "editor_power_entity": "Senzor výkonu (W)",
+    "editor_name": "Názov",
+    "editor_icon": "Ikona",
+    "editor_threshold_w": "Beží nad",
+    "editor_help_threshold_w": "Výkon vo W, nad ktorým sa zariadenie považuje za spustené",
+    "editor_idle_minutes": "Skončil po (minúty pod hranicou)",
+    "editor_help_idle_minutes": "Krátke prestávky kratšie ako toto zostanú v rovnakom behu",
+    "editor_history_hours": "Sledovať späť (hodiny)"
   }
 }

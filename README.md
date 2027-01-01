@@ -31,6 +31,14 @@ Battery charge on a gauge ring with status, runtime and load. Card type: `custom
 
 [Options and examples](docs/cards/ups-card.md)
 
+#### Appliance cycles
+
+When each appliance ran: start, finish and length of the last run, from the power of a smart plug. Card type: `custom:appliance-cycles-card`
+
+<a href="docs/cards/appliance-cycles-card.md"><img src="docs/images/appliance-cycles-card.png" width="460" alt="Appliance cycles"></a>
+
+[Options and examples](docs/cards/appliance-cycles-card.md)
+
 ### Devices
 
 #### Battery devices

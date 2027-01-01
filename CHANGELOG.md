@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+- New option `show_title: false` for `battery-devices-card` and `ups-card` hides the title (toggle "Show title" in the visual editor).
+- New card: `appliance-cycles-card`. For appliances on a smart plug: shows whether the appliance is running, when the current run started, and when the last run finished and how long it lasted. A run starts when the power rises above `threshold_w` (default 5 W) and ends after `idle_minutes` below it (default 10), so short pauses inside a program stay in one run. Read from the power history, so it survives a reload.
+
 ## 0.5.1
 - Fix: card styles leaked into other cards on the same dashboard (for example the "last seen" line of the water card was no longer centred when a battery card was present). Every card's CSS is now scoped to its own element.
 

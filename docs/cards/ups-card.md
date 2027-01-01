@@ -27,6 +27,7 @@ input_voltage_entity: sensor.ups_input_voltage
 | `tap_action` | no | `history` (default): tap the card to open the history chart. `none`: no history dialog |
 | `runtime_unit` | no | `s`, `min` or `h`, only if the runtime sensor has no unit (default `min`) |
 | `title` | no | Label above the number (default "Battery" in the card language) |
+| `show_title` | no | `false` hides the label above the number (default `true`) |
 | `language` | no | Card language (`en`, `sk`, `hu`). Default: your Home Assistant language; English if not available |
 | `size` | no | Maximum width in pixels (default 320) |
 

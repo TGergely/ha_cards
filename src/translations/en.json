@@ -27,7 +27,8 @@
     "editor_tap_action": "Tap action",
     "editor_size": "Maximum width",
     "editor_title": "Title",
-    "period_90d": "90 days"
+    "period_90d": "90 days",
+    "editor_show_title": "Show title"
   },
   "water-meter-duo-card": {
     "cold_title": "Cold water",
@@ -110,5 +111,33 @@
     "now": "Now",
     "min_battery": "Lowest",
     "avg_signal": "Average signal"
+  },
+  "appliance-cycles-card": {
+    "title": "Appliances",
+    "running_count": "{n} running",
+    "running_since": "Running since",
+    "paused_since": "Paused since",
+    "finished_at": "Finished",
+    "no_run": "No run in the last {h} h",
+    "last_run": "Last run",
+    "dur_hm": "{h} h {m} min",
+    "dur_m": "{m} min",
+    "yesterday": "Yesterday",
+    "entity_not_found": "entity not found",
+    "no_devices": "No devices yet. Open the card editor and add a plug.",
+    "editor_devices": "Devices",
+    "editor_item": "Device",
+    "editor_add_item": "Add device",
+    "editor_remove_item": "Remove device",
+    "editor_move_up": "Move up",
+    "editor_move_down": "Move down",
+    "editor_power_entity": "Power sensor (W)",
+    "editor_name": "Name",
+    "editor_icon": "Icon",
+    "editor_threshold_w": "Running above",
+    "editor_help_threshold_w": "Power in W above which the device counts as running",
+    "editor_idle_minutes": "Finished after (minutes below the threshold)",
+    "editor_help_idle_minutes": "Pauses shorter than this stay in the same run",
+    "editor_history_hours": "Look back (hours)"
   }
 }
