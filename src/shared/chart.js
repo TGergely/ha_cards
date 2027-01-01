@@ -28,11 +28,15 @@ export function fmtNum(v, lang, dec) {
 
 function timeTicks(from, to) {
   const HOUR = 3600e3;
-  const steps = [1, 3, 6, 12, 24, 48, 24 * 7].map((h) => h * HOUR);
+  const steps = [1 / 6, 0.5, 1, 3, 6, 12, 24, 48, 24 * 7].map((h) => h * HOUR);
   const step = steps.find((s) => (to - from) / s <= 8) || steps[steps.length - 1];
   const out = [];
   const d = new Date(from);
   d.setMinutes(0, 0, 0);
+  if (step < HOUR) { // short ranges: every 10 or 30 minutes
+    for (let t = d.getTime(); t <= to; t += step) if (t >= from) out.push(t);
+    return { ticks: out, daily: false };
+  }
   if (step >= 24 * HOUR) d.setHours(0);
   else while (d.getHours() % (step / HOUR)) d.setHours(d.getHours() + 1);
   for (let t = d.getTime(); t <= to; ) {

@@ -138,6 +138,18 @@
     "editor_help_threshold_w": "Power in W above which the device counts as running",
     "editor_idle_minutes": "Finished after (minutes below the threshold)",
     "editor_help_idle_minutes": "Pauses shorter than this stay in the same run",
-    "editor_history_hours": "Look back (hours)"
+    "editor_history_hours": "Look back (hours)",
+    "today": "Today",
+    "now": "now",
+    "history_title": "Run history",
+    "runs": "Runs",
+    "total_energy": "Total energy",
+    "avg_energy": "Average energy",
+    "avg_length": "Average length",
+    "power": "Power",
+    "no_runs": "No runs in this period",
+    "history_from": "Home Assistant has history for this sensor only since {date}",
+    "editor_tap_runs": "Run history",
+    "editor_tap_more_info": "More info dialog"
   }
 }

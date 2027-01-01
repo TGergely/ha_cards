@@ -14,14 +14,17 @@
  *        # threshold_w: 5                                  # running above this power (default 5 W)
  *        # idle_minutes: 10                                # finished after this long below the threshold (default 10)
  *        # history_hours: 72                               # how far back the last runs are looked up (default 72)
+ *        # tap_action: history                             # history (default): tap a device to see its runs | more-info | none
  *        # language: sk                                    # card language (en, sk, hu, ...); default = Home Assistant language
  *        # size: 480                                       # max width in px (default: full width)
  *
  * Colours follow the Home Assistant theme (light / dark).
  */
 import { getStrings } from "../shared/i18n.js";
-import { defineEditor, languageSelector } from "../shared/editor.js";
-import { history, numeric } from "../shared/history-data.js";
+import { defineEditor, selectOptions, languageSelector } from "../shared/editor.js";
+import { openHistory } from "../shared/history-dialog.js";
+import { lineChart } from "../shared/chart.js";
+import { history, downsample } from "../shared/history-data.js";
 
 const AC_ON = "#34c27a";
 const AC_WARN = "#ffb020";
@@ -30,6 +33,36 @@ const AC_IDLE = "#8a8f98";
 const AC_MIN_RUN_MS = 60e3; // shorter blips above the threshold are not a run
 
 const acNum = (v, dflt) => (v === undefined || v === null || v === "" || !isFinite(Number(v)) ? dflt : Number(v));
+
+// list of runs in the history dialog
+const AC_RUNS_CSS = `
+  .rc .legend { display:none; }
+  .rl { margin-top:10px; max-height:236px; overflow:auto; }
+  .rl button { display:grid; grid-template-columns:1.1fr 1.5fr 1fr .9fr; gap:8px; width:100%; text-align:left; background:none; border:none;
+               border-top:1px solid var(--divider-color,rgba(128,128,128,.35)); padding:9px 8px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .rl button:hover { background:rgba(128,128,128,.12); }
+  .rl button.on { background:${AC_ON}22; }
+  .rl span { white-space:nowrap; }
+  .rl span:nth-child(n+3) { text-align:right; } .rl span:last-child { font-weight:600; }
+  .rn { margin-top:10px; font-size:12px; color:var(--secondary-text-color,#6b7280); }
+  @media (max-width:480px) { .rl button { grid-template-columns:auto 1fr auto auto; font-size:12px; padding:9px 4px; } }
+`;
+
+/** Power readings from the state history. While a plug is unavailable it counts as 0 W, not as its last reading. */
+const acPoints = (rows) => rows.map(([t, s]) => [t, parseFloat(s)]).filter((p) => isFinite(p[0])).map(([t, v]) => [t, isFinite(v) ? v : 0]);
+
+/** Power curve between from and to, drawn as steps: a reading stays valid until the next one. */
+function acCurve(pts, from, to) {
+  const before = pts.filter((p) => p[0] <= from).pop();
+  const inside = downsample(pts.filter((p) => p[0] > from && p[0] < to), 3000);
+  const out = before ? [[from, before[1]]] : [];
+  for (const p of inside) {
+    if (out.length) out.push([p[0], out[out.length - 1][1]]);
+    out.push(p);
+  }
+  if (out.length) out.push([to, out[out.length - 1][1]]);
+  return out;
+}
 
 /** Energy in watt-hours used between from and to: every reading counts until the next one. */
 function acEnergy(pts, from, to) {
@@ -86,15 +119,20 @@ function acTime(ms, lang) {
   return new Date(ms).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
 }
 
+// "Today", "Yesterday" or "12/31"
+function acDay(ms, lang, t) {
+  const d = new Date(ms);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (d.toDateString() === new Date().toDateString()) return t.today || "Today";
+  if (d.toDateString() === yesterday.toDateString()) return t.yesterday || "Yesterday";
+  return d.toLocaleDateString(lang, { day: "numeric", month: "numeric" });
+}
+
 // "14:20" today, "Yesterday 21:05" or "12/31 21:05" for older times
 function acWhen(ms, lang, t) {
-  const d = new Date(ms);
-  const now = new Date();
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  if (d.toDateString() === now.toDateString()) return acTime(ms, lang);
-  const day = d.toDateString() === yesterday.toDateString() ? t.yesterday || "Yesterday" : d.toLocaleDateString(lang, { day: "numeric", month: "numeric" });
-  return `${day} ${acTime(ms, lang)}`;
+  const today = new Date(ms).toDateString() === new Date().toDateString();
+  return today ? acTime(ms, lang) : `${acDay(ms, lang, t)} ${acTime(ms, lang)}`;
 }
 
 class ApplianceCyclesCard extends HTMLElement {
@@ -172,6 +210,7 @@ class ApplianceCyclesCard extends HTMLElement {
   _build() {
     const c = this._config;
     const font = 'var(--paper-font-body1_-_font-family, "Segoe UI", Roboto, Arial, sans-serif)';
+    const tap = c.tap_action !== "none"; // history (default) or more-info
     this.innerHTML = `
       <ha-card>
         <style>
@@ -180,7 +219,8 @@ class ApplianceCyclesCard extends HTMLElement {
           .hd { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 16px 6px; }
           .hd .tt { font-size:16px; font-weight:600; }
           .hd .run { font-size:12px; font-weight:600; color:${AC_ON}; background:${AC_ON}22; border-radius:10px; padding:3px 9px; }
-          .dev { display:flex; align-items:center; gap:12px; padding:8px 16px; }
+          .dev { display:flex; align-items:center; gap:12px; padding:8px 16px; ${tap ? "cursor:pointer;" : ""} outline:none; }
+          ${tap ? ".dev:hover, .dev:focus-visible { background:var(--secondary-background-color, rgba(128,128,128,.12)); }" : ""}
           .ic { flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; --mdc-icon-size:22px; }
           .nm { flex:1; min-width:0; }
           .n { font-weight:600; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -196,7 +236,87 @@ class ApplianceCyclesCard extends HTMLElement {
       </ha-card>`;
     this._el = this.querySelector("#ac");
     this._html = null;
+    this.onclick = tap ? (ev) => this._tap(ev) : null;
+    this.onkeydown = tap ? (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this._tap(ev); } } : null;
     this._built = true;
+  }
+
+  _tap(ev) {
+    const row = ev.target && ev.target.closest && ev.target.closest(".dev");
+    const d = row && this._config.devices[Number(row.dataset.k)];
+    if (!d || !this._hass.states[d.power_entity]) return;
+    if (this._config.tap_action !== "more-info") return this._openHistory(d);
+    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: d.power_entity }, bubbles: true, composed: true }));
+  }
+
+  /* ---------- history dialog: list of runs, power curve of the selected one ---------- */
+  _openHistory(d) {
+    const t = this._t;
+    const hass = this._hass;
+    const lang = this._language();
+    const id = d.power_entity;
+    openHistory({
+      hass, t, origin: this, title: `${this._row(d, hass.states, Date.now()).name} · ${t.history_title || ""}`, moreInfo: id, period: "7d",
+      periods: [["24h", t.period_24h], ["7d", t.period_7d], ["30d", t.period_30d]].map(([key, label]) => ({ key, label })),
+      load: async (key) => {
+        const now = Date.now();
+        const from = now - { "24h": 24, "7d": 168, "30d": 720 }[key] * 3600e3;
+        const pts = acPoints((await history(hass, [id], from, now))[id]);
+        // a finished run that was already on at the first reading is cut off: its length and energy are unknown
+        const runs = acRuns(pts, this._threshold(), this._idleMs(), now).filter((r) => r.ongoing || r.start > pts[0][0]).reverse();
+        const done = runs.filter((r) => !r.ongoing);
+        const sum = (list, f) => list.reduce((a, r) => a + f(r), 0);
+        const summary = runs.length ? [
+          { label: t.runs, value: String(runs.length) },
+          { label: t.total_energy, value: acWh(sum(runs, (r) => r.wh), lang) },
+        ] : [];
+        if (done.length) {
+          summary.push({ label: t.avg_energy, value: acWh(sum(done, (r) => r.wh) / done.length, lang) });
+          summary.push({ label: t.avg_length, value: acDur(sum(done, (r) => r.end - r.start) / done.length, t) });
+        }
+        // the recorder keeps less than the chosen period (10 days by default)
+        const note = pts.length && pts[0][0] > from + 3600e3
+          ? `<div class="rn">${this._esc((t.history_from || "").replace("{date}", acWhen(pts[0][0], lang, t)))}</div>` : "";
+        return {
+          summary,
+          draw: (host) => {
+            if (!pts.length) return false;
+            return this._drawRuns(host, runs, pts, note, now);
+          },
+        };
+      },
+    });
+  }
+
+  _drawRuns(host, runs, pts, note, now) {
+    const t = this._t;
+    const lang = this._language();
+    if (!runs.length) {
+      host.innerHTML = `<style>${AC_RUNS_CSS}</style><div class="msg">${this._esc(t.no_runs || "")}</div>${note}`;
+      return { destroy() {} };
+    }
+    host.innerHTML = `<style>${AC_RUNS_CSS}</style><div class="rc"></div><div class="rl">${runs.map((r, i) => `
+      <button type="button" data-i="${i}"><span>${this._esc(acDay(r.start, lang, t))}</span>
+        <span>${this._esc(`${acTime(r.start, lang)} – ${r.end === null ? t.now || "now" : acTime(r.end, lang)}`)}</span>
+        <span>${this._esc(acDur((r.end === null ? now : r.end) - r.start, t))}</span><span>${this._esc(acWh(r.wh, lang))}</span></button>`).join("")}</div>${note}`;
+    const buttons = [...host.querySelectorAll(".rl button")];
+    let chart = null;
+    const select = (i) => {
+      const r = runs[i];
+      const end = r.end === null ? now : r.end;
+      const pad = Math.max(60e3, (end - r.start) * 0.04); // a little room before and after the run
+      const from = r.start - pad;
+      const to = Math.min(now, end + pad);
+      buttons.forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-pressed", String(k === i)); });
+      if (chart) chart.destroy();
+      chart = lineChart(host.querySelector(".rc"), {
+        lang, from, to, height: 220, left: { min: 0, unit: "W" },
+        series: [{ id: "p", name: t.power || "", color: AC_ON, unit: "W", dec: 0, axis: "left", points: acCurve(pts, from, to) }],
+      });
+    };
+    buttons.forEach((b, i) => b.addEventListener("click", () => select(i)));
+    select(0);
+    return { destroy: () => chart && chart.destroy() };
   }
 
   /* ---------- helpers ---------- */
@@ -237,7 +357,7 @@ class ApplianceCyclesCard extends HTMLElement {
     try {
       const h = ids.length ? await history(this._hass, ids, start, end) : {};
       const cycles = {};
-      for (const id of ids) cycles[id] = acRuns(numeric(h[id] || []), this._threshold(), this._idleMs(), end);
+      for (const id of ids) cycles[id] = acRuns(acPoints(h[id] || []), this._threshold(), this._idleMs(), end);
       this._cycles = cycles;
       this._error = false;
     } catch (e) {
@@ -268,7 +388,7 @@ class ApplianceCyclesCard extends HTMLElement {
     };
   }
 
-  _rowHtml(r, t, lang, now) {
+  _rowHtml(r, k, t, lang, now) {
     let main;
     let cls = "";
     // energy of the current run (the last run while it is still ongoing in the history)
@@ -285,7 +405,7 @@ class ApplianceCyclesCard extends HTMLElement {
       : "";
     const val = r.value === null ? "–" : `${Math.round(r.value).toLocaleString(lang)} W`;
     return `
-      <div class="dev">
+      <div class="dev" data-k="${k}"${this._config.tap_action !== "none" ? ' tabindex="0" role="button"' : ""}>
         <div class="ic" style="color:${r.color};background:${r.color}26"><ha-icon icon="${this._esc(r.icon)}"></ha-icon></div>
         <div class="nm"><div class="n">${this._esc(r.name)}</div><div class="s${cls}">${this._esc(main)}</div>${prev}</div>
         <div class="pw"><div class="v" style="color:${r.running ? AC_ON : "var(--primary-text-color)"}">${this._esc(val)}</div></div>
@@ -308,7 +428,7 @@ class ApplianceCyclesCard extends HTMLElement {
     let content;
     if (this._error) content = `<div class="msg">${this._esc(t.error_loading || "")}</div>`;
     else if (!rows.length) content = `<div class="msg">${this._esc(t.no_devices || "")}</div>`;
-    else content = rows.map((r) => this._rowHtml(r, t, lang, now)).join("");
+    else content = rows.map((r, k) => this._rowHtml(r, k, t, lang, now)).join("");
     const html = head + content;
     if (html !== this._html) { // only touch the DOM when something changed (keeps hover and focus)
       this._html = html;
@@ -333,7 +453,10 @@ defineEditor(
       { name: "history_hours", default: 72, selector: { number: { min: 1, max: 720, mode: "box", unit_of_measurement: "h" } } },
       { name: "size", selector: { number: { min: 240, max: 900, mode: "box", unit_of_measurement: "px" } } },
     ] },
-    { name: "language", selector: languageSelector(t, lang) },
+    { type: "grid", name: "", schema: [
+      { name: "tap_action", default: "history", selector: selectOptions([["history", t.editor_tap_runs || "Run history"], ["more-info", t.editor_tap_more_info || "More info"], ["none", t.editor_tap_none || "None"]]) },
+      { name: "language", selector: languageSelector(t, lang) },
+    ] },
   ],
   {
     key: "devices",

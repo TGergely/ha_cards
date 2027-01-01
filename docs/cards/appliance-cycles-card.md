@@ -28,6 +28,7 @@ devices:
 | `threshold_w` | no | Power in watts above which the device counts as running (default `5`) |
 | `idle_minutes` | no | The device counts as finished after its power has stayed below the threshold this many minutes (default `10`). Shorter pauses, for example between the phases of a dishwasher program, stay in the same run |
 | `history_hours` | no | How far back the card looks for the last run (default `72`, at most `720`) |
+| `tap_action` | no | `history` (default): tap a device to open its run history. `more-info`: open the normal Home Assistant dialog. `none`: do nothing |
 | `language` | no | Card language (`en`, `sk`, `hu`). Default: your Home Assistant language; English if not available |
 | `size` | no | Maximum width in pixels (default: full width) |
 
@@ -49,12 +50,21 @@ devices:
 - The **Wh / kWh** value at the end of a line is the energy of that run (so far, while it is running or paused). It is calculated from the power history, so it is as accurate as the sensor's update rate.
 - The number on the right is the current power.
 
+## Run history
+
+![Run history dialog](../images/appliance-cycles-card-history.png)
+
+Tap a device to see all its runs of the last **24 hours**, **7 days** or **30 days**: start, finish, length and energy, with the number of runs, the total energy and the averages above. Tap a run in the list to see its power curve; hover or touch the curve for exact values. The averages use finished runs only.
+
+Home Assistant keeps detailed history for 10 days by default. To see older runs, raise `purge_keep_days` of the [recorder](https://www.home-assistant.io/integrations/recorder/). When there is less history than the chosen period, the dialog says where it starts. A finished run that had already started before the first reading is left out.
+
 ## How a run is detected
 
 1. The card reads the state history of each power sensor for the last `history_hours`.
 2. A run starts when the power rises above `threshold_w`.
 3. It ends when the power has stayed at or below `threshold_w` for `idle_minutes`.
 4. Blips shorter than one minute are ignored.
+5. While the sensor is unavailable, its power counts as 0 W.
 
 The history is read again every minute, and at once when a device crosses the threshold. The durations on the screen update every 30 seconds.
 

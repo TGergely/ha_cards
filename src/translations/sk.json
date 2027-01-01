@@ -118,8 +118,8 @@
     "running_since": "Beží od",
     "paused_since": "Pauza od",
     "finished_at": "Skončil",
-    "no_run": "Žiadny beh za posledných {h} h",
-    "last_run": "Posledný beh",
+    "no_run": "Žiadny cyklus za posledných {h} h",
+    "last_run": "Posledný cyklus",
     "dur_hm": "{h} h {m} min",
     "dur_m": "{m} min",
     "yesterday": "Včera",
@@ -137,7 +137,19 @@
     "editor_threshold_w": "Beží nad",
     "editor_help_threshold_w": "Výkon vo W, nad ktorým sa zariadenie považuje za spustené",
     "editor_idle_minutes": "Skončil po (minúty pod hranicou)",
-    "editor_help_idle_minutes": "Krátke prestávky kratšie ako toto zostanú v rovnakom behu",
-    "editor_history_hours": "Sledovať späť (hodiny)"
+    "editor_help_idle_minutes": "Prestávky kratšie ako toto zostanú v rovnakom cykle",
+    "editor_history_hours": "Sledovať späť (hodiny)",
+    "today": "Dnes",
+    "now": "teraz",
+    "history_title": "História cyklov",
+    "runs": "Cykly",
+    "total_energy": "Celková energia",
+    "avg_energy": "Priemerná energia",
+    "avg_length": "Priemerná dĺžka",
+    "power": "Výkon",
+    "no_runs": "Žiadne cykly v tomto období",
+    "history_from": "Home Assistant má históriu tohto senzora až od: {date}",
+    "editor_tap_runs": "História cyklov",
+    "editor_tap_more_info": "Dialóg s podrobnosťami"
   }
 }

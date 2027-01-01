@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+- `appliance-cycles-card`: tap an appliance to open its run history (24 hours, 7 days or 30 days): every run with start, finish, length and energy, the totals and averages, and the power curve of the selected run. New option `tap_action`: `history` (default), `more-info` or `none`.
+- `appliance-cycles-card`: a plug that is unavailable now counts as 0 W. Before, its last reading kept counting until the plug came back.
+
 ## 0.5.2
 - New option `show_title: false` for `battery-devices-card` and `ups-card` hides the title (toggle "Show title" in the visual editor).
 - New card: `appliance-cycles-card`. For appliances on a smart plug: shows whether the appliance is running, when the current run started, and when the last run finished, how long it lasted and how much energy it used. A run starts when the power rises above `threshold_w` (default 5 W) and ends after `idle_minutes` below it (default 10), so short pauses inside a program stay in one run. Read from the power history, so it survives a reload.

@@ -124,7 +124,7 @@
     "dur_m": "{m} perc",
     "yesterday": "Tegnap",
     "entity_not_found": "entitás nem található",
-    "no_devices": "Még nincs eszköz. Nyissa meg a kártya szerkesztőjét és adjon hozzá egy dugaszt.",
+    "no_devices": "Még nincs eszköz. Nyissa meg a kártya szerkesztőjét és adjon hozzá egy okosdugót.",
     "editor_devices": "Eszközök",
     "editor_item": "Eszköz",
     "editor_add_item": "Eszköz hozzáadása",
@@ -138,6 +138,18 @@
     "editor_help_threshold_w": "A teljesítmény W-ban; e fölött a készülék futónak számít",
     "editor_idle_minutes": "Befejezés ennyi perc küszöb alatt",
     "editor_help_idle_minutes": "Ennél rövidebb szünetek ugyanabban a futásban maradnak",
-    "editor_history_hours": "Visszatekintés (óra)"
+    "editor_history_hours": "Visszatekintés (óra)",
+    "today": "Ma",
+    "now": "most",
+    "history_title": "Futások előzményei",
+    "runs": "Futások",
+    "total_energy": "Összes energia",
+    "avg_energy": "Átlagos energia",
+    "avg_length": "Átlagos időtartam",
+    "power": "Teljesítmény",
+    "no_runs": "Nincs futás ebben az időszakban",
+    "history_from": "A Home Assistant csak ettől az időponttól őrzi az érzékelő előzményeit: {date}",
+    "editor_tap_runs": "Futások előzményei",
+    "editor_tap_more_info": "Részletek ablak"
   }
 }
