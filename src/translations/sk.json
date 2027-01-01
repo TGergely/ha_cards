@@ -150,6 +150,7 @@
     "no_runs": "Žiadne cykly v tomto období",
     "history_from": "Home Assistant má históriu tohto senzora až od: {date}",
     "editor_tap_runs": "História cyklov",
-    "editor_tap_more_info": "Dialóg s podrobnosťami"
+    "editor_tap_more_info": "Dialóg s podrobnosťami",
+    "editor_help_device_limit": "Prázdne: hodnota z karty"
   }
 }

@@ -7,6 +7,8 @@
  *          - power_entity: sensor.dishwasher_power        # required, power in W
  *            name: Dishwasher                             # default: the sensor name without "power"
  *            icon: mdi:dishwasher                         # default: icon of the sensor, else a plug icon
+ *            threshold_w: 8                               # default: threshold_w of the card
+ *            idle_minutes: 20                             # default: idle_minutes of the card
  *          - sensor.washer_power                          # short form: only the power sensor
  *        # optional:
  *        # show_title: true
@@ -31,6 +33,7 @@ const AC_WARN = "#ffb020";
 const AC_BAD = "#ff5a4d";
 const AC_IDLE = "#8a8f98";
 const AC_MIN_RUN_MS = 60e3; // shorter blips above the threshold are not a run
+const AC_OVERLAP_MS = 120e3; // read again on every update: the recorder writes new states with a delay
 
 const acNum = (v, dflt) => (v === undefined || v === null || v === "" || !isFinite(Number(v)) ? dflt : Number(v));
 
@@ -50,6 +53,19 @@ const AC_RUNS_CSS = `
 
 /** Power readings from the state history. While a plug is unavailable it counts as 0 W, not as its last reading. */
 const acPoints = (rows) => rows.map(([t, s]) => [t, parseFloat(s)]).filter((p) => isFinite(p[0])).map(([t, v]) => [t, isFinite(v) ? v : 0]);
+
+/** Stored readings + the readings loaded again since `since`; keeps nothing older than `from` except the value at `from`. */
+function acMerge(stored, fresh, since, from) {
+  let all = stored;
+  if (fresh.length) {
+    const old = stored.filter((p) => p[0] < since);
+    const same = old.length && old[old.length - 1][1] === fresh[0][1]; // the value at `since` is already known
+    all = old.concat(same ? fresh.slice(1) : fresh);
+  }
+  let i = 0;
+  while (i + 1 < all.length && all[i + 1][0] <= from) i++;
+  return all.length && all[i][0] < from ? [[from, all[i][1]], ...all.slice(i + 1)] : all.slice(i);
+}
 
 /** Power curve between from and to, drawn as steps: a reading stays valid until the next one. */
 function acCurve(pts, from, to) {
@@ -138,6 +154,7 @@ function acWhen(ms, lang, t) {
 class ApplianceCyclesCard extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("appliance-cycles-card: invalid configuration");
+    const hours = this._config && this._hours();
     // a device may be written as a plain entity id; devices without a power sensor (new, empty editor rows) are skipped
     const devices = (Array.isArray(config.devices) ? config.devices : [])
       .map((d) => (typeof d === "string" ? { power_entity: d } : d))
@@ -147,8 +164,10 @@ class ApplianceCyclesCard extends HTMLElement {
     this._langLoaded = null; // reload strings (the language option may have changed)
     this._built = false;
     this._html = null;
-    this._cycles = {}; // power entity -> runs from the state history
     this._error = false;
+    // power entity -> { pts: readings, to: loaded until }; kept when only other options change (visual editor)
+    if (!this._loaded || hours !== this._hours()) this._loaded = {};
+    this._findRuns();
   }
 
   static getConfigElement() {
@@ -172,7 +191,8 @@ class ApplianceCyclesCard extends HTMLElement {
 
   connectedCallback() {
     this._timer = setInterval(() => this._update(), 30000); // keep "running for 1 h 05 min" fresh
-    this._historyTimer = setInterval(() => this._refresh(), 60000); // read the power history again
+    this._historyTimer = setInterval(() => this._refresh(), 60000); // load the new power readings
+    this._refresh(); // back on the screen: catch up now
   }
 
   disconnectedCallback() {
@@ -263,7 +283,7 @@ class ApplianceCyclesCard extends HTMLElement {
         const from = now - { "24h": 24, "7d": 168, "30d": 720 }[key] * 3600e3;
         const pts = acPoints((await history(hass, [id], from, now))[id]);
         // a finished run that was already on at the first reading is cut off: its length and energy are unknown
-        const runs = acRuns(pts, this._threshold(), this._idleMs(), now).filter((r) => r.ongoing || r.start > pts[0][0]).reverse();
+        const runs = acRuns(pts, this._threshold(d), this._idleMs(d), now).filter((r) => r.ongoing || r.start > pts[0][0]).reverse();
         const done = runs.filter((r) => !r.ongoing);
         const sum = (list, f) => list.reduce((a, r) => a + f(r), 0);
         const summary = runs.length ? [
@@ -324,12 +344,13 @@ class ApplianceCyclesCard extends HTMLElement {
     return String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   }
 
-  _threshold() {
-    return Math.max(0, acNum(this._config.threshold_w, 5));
+  // limits of a device: its own, otherwise those of the card
+  _threshold(d) {
+    return Math.max(0, acNum(d.threshold_w, acNum(this._config.threshold_w, 5)));
   }
 
-  _idleMs() {
-    return Math.max(1, acNum(this._config.idle_minutes, 10)) * 60e3;
+  _idleMs(d) {
+    return Math.max(1, acNum(d.idle_minutes, acNum(this._config.idle_minutes, 10))) * 60e3;
   }
 
   _hours() {
@@ -344,27 +365,47 @@ class ApplianceCyclesCard extends HTMLElement {
 
   _running(states, d) {
     const v = this._powerValue(states, d.power_entity);
-    return isFinite(v) && v > this._threshold();
+    return isFinite(v) && v > this._threshold(d);
   }
 
-  // reads the power history of every device and works out the runs
+  // loads the power history: everything once per device, after that only the new readings
   async _refresh() {
-    if (!this._hass || !this._config || !this._built || this._busy) return;
+    if (!this._hass || !this._config || !this._built) return;
+    if (this._busy) { this._again = true; return; }
     this._busy = true;
-    const ids = this._config.devices.map((d) => d.power_entity);
+    this._again = false;
+    const loaded = this._loaded;
+    const ids = [...new Set(this._config.devices.map((d) => d.power_entity))];
+    const known = ids.filter((id) => loaded[id]);
+    const added = ids.filter((id) => !loaded[id]);
     const end = Date.now();
     const start = end - this._hours() * 3600e3;
+    const since = Math.max(start, Math.min(...known.map((id) => loaded[id].to)) - AC_OVERLAP_MS);
     try {
-      const h = ids.length ? await history(this._hass, ids, start, end) : {};
-      const cycles = {};
-      for (const id of ids) cycles[id] = acRuns(acPoints(h[id] || []), this._threshold(), this._idleMs(), end);
-      this._cycles = cycles;
+      const [all, fresh] = await Promise.all([
+        added.length ? history(this._hass, added, start, end) : {},
+        known.length ? history(this._hass, known, since, end) : {},
+      ]);
+      for (const id of added) loaded[id] = { pts: acPoints(all[id]), to: end };
+      for (const id of known) loaded[id] = { pts: acMerge(loaded[id].pts, acPoints(fresh[id]), since, start), to: end };
       this._error = false;
     } catch (e) {
-      this._error = true;
+      this._error = added.length > 0; // with readings on the screen, just try again with the next update
+      this._again = false;
     }
     this._busy = false;
+    this._findRuns();
     this._update();
+    if (this._again) this._refresh(); // the devices or their state changed while loading
+  }
+
+  _findRuns() {
+    this._cycles = new Map(); // device -> runs
+    const now = Date.now();
+    for (const d of this._config.devices) {
+      const l = this._loaded[d.power_entity];
+      if (l) this._cycles.set(d, acRuns(l.pts, this._threshold(d), this._idleMs(d), now));
+    }
   }
 
   // everything one row needs, from the sensor state and the runs
@@ -373,8 +414,8 @@ class ApplianceCyclesCard extends HTMLElement {
     const fname = (st && st.attributes && st.attributes.friendly_name) || d.power_entity;
     const name = d.name || String(fname).replace(/\s*(power|výkon|vykon|teljesítmény)\s*$/i, "") || fname;
     const v = this._powerValue(states, d.power_entity);
-    const running = isFinite(v) && v > this._threshold();
-    const runs = this._cycles[d.power_entity] || [];
+    const running = this._running(states, d);
+    const runs = this._cycles.get(d) || [];
     const last = runs.length ? runs[runs.length - 1] : null;
     const done = runs.filter((r) => !r.ongoing);
     const kind = !st ? "missing" : running ? "run" : last && last.ongoing ? "pause" : "off";
@@ -464,6 +505,10 @@ defineEditor(
     schema: () => [
       { name: "power_entity", required: true, selector: { entity: { domain: "sensor" } } },
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
+      { type: "grid", name: "", schema: [
+        { name: "threshold_w", help: "device_limit", selector: { number: { min: 0, max: 5000, mode: "box", unit_of_measurement: "W" } } },
+        { name: "idle_minutes", help: "device_limit", selector: { number: { min: 1, max: 240, mode: "box", unit_of_measurement: "min" } } },
+      ] },
     ],
   },
 );

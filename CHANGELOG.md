@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4
+- `appliance-cycles-card`: `threshold_w` and `idle_minutes` can now be set for each device, also in the visual editor. Without them the device uses the values of the card.
+- `appliance-cycles-card`: lighter loading. The full power history is loaded once, after that only the new readings. A failed update no longer replaces the card with an error message.
+
 ## 0.5.3
 - `appliance-cycles-card`: tap an appliance to open its run history (24 hours, 7 days or 30 days): every run with start, finish, length and energy, the totals and averages, and the power curve of the selected run. New option `tap_action`: `history` (default), `more-info` or `none`.
 - `appliance-cycles-card`: a plug that is unavailable now counts as 0 W. Before, its last reading kept counting until the plug came back.

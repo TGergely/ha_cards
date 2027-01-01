@@ -150,6 +150,7 @@
     "no_runs": "No runs in this period",
     "history_from": "Home Assistant has history for this sensor only since {date}",
     "editor_tap_runs": "Run history",
-    "editor_tap_more_info": "More info dialog"
+    "editor_tap_more_info": "More info dialog",
+    "editor_help_device_limit": "Empty: the value of the card"
   }
 }

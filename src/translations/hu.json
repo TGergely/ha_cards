@@ -150,6 +150,7 @@
     "no_runs": "Nincs futás ebben az időszakban",
     "history_from": "A Home Assistant csak ettől az időponttól őrzi az érzékelő előzményeit: {date}",
     "editor_tap_runs": "Futások előzményei",
-    "editor_tap_more_info": "Részletek ablak"
+    "editor_tap_more_info": "Részletek ablak",
+    "editor_help_device_limit": "Üresen: a kártya értéke"
   }
 }

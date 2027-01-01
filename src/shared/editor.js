@@ -5,6 +5,7 @@
  *   defineEditor("my-card-editor", "my-card", (t, lang, config) => [ ...ha-form schema... ])
  *
  * Labels come from the card's strings: "editor_<option>" (and "editor_help_<option>" for a hint).
+ * A field of a list item can use another hint with help: "<key>" ("editor_help_<key>").
  * The editor speaks the Home Assistant UI language, the card option "language" is a normal field.
  *
  * A card with a list of items (for example "devices") passes a fourth argument:
@@ -120,7 +121,7 @@ export function defineEditor(tag, card, buildSchema, list) {
         row.form.data = items[i];
         row.form.schema = list.schema(t, lang, items[i]);
         row.form.computeLabel = (s) => t["editor_" + s.name] || s.name;
-        row.form.computeHelper = (s) => t["editor_help_" + s.name] || "";
+        row.form.computeHelper = (s) => t["editor_help_" + (s.help || s.name)] || "";
         row.title.textContent = this._itemTitle(items[i], i, t);
       });
     }

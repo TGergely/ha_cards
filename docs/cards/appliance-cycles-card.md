@@ -15,6 +15,7 @@ devices:
   - power_entity: sensor.dishwasher_power
     name: Dishwasher
     icon: mdi:dishwasher
+    idle_minutes: 20      # only for this device
   - sensor.washer_power   # short form: only the power sensor
 ```
 
@@ -39,6 +40,8 @@ devices:
 | `power_entity` | yes | Sensor with the power in W (for example a smart plug's power sensor) |
 | `name` | no | Name of the device (default: the sensor name without "power") |
 | `icon` | no | Any `mdi:` icon (default: the icon of the sensor, otherwise a plug icon) |
+| `threshold_w` | no | Running above this power, only for this device (default: `threshold_w` of the card) |
+| `idle_minutes` | no | Finished after this many minutes, only for this device (default: `idle_minutes` of the card) |
 
 ## What the lines mean
 
@@ -66,11 +69,11 @@ Home Assistant keeps detailed history for 10 days by default. To see older runs,
 4. Blips shorter than one minute are ignored.
 5. While the sensor is unavailable, its power counts as 0 W.
 
-The history is read again every minute, and at once when a device crosses the threshold. The durations on the screen update every 30 seconds.
+The full history is loaded once. After that the card loads only the new readings, every minute and at once when a device crosses the threshold. The durations on the screen update every 30 seconds.
 
 ## Notes
 
 - Use a power sensor that reports regularly. A plug that reports only when the power changes still works, because the card reads the history of state changes.
 - A run that started before `history_hours` ago shows the start of the window as its start time.
-- If an appliance idles above the threshold (for example a standby light of 6 W), raise `threshold_w` above that value.
+- If an appliance idles above the threshold (for example a standby light of 6 W), raise `threshold_w` of that device above that value.
 - Available languages: English, Slovak, Hungarian. See [Adding a language](../../CONTRIBUTING.md#adding-a-language).
