@@ -1,6 +1,8 @@
 # Appliance cycles card (`custom:appliance-cycles-card`)
 
-For appliances on a smart plug that stays switched on. The card does not read the plug's switch: it reads the **power** in watts. While the power is above a threshold the appliance is running. When the power has been back at (almost) 0 W for a while, the program has finished. The card shows when the current run started, when the last run finished and how long it lasted.
+For appliances on a smart plug that stays switched on. The card does not read the plug's switch: it reads the **power** in watts. While the power is above a threshold the appliance is running. When the power has been back at (almost) 0 W for a while, the program has finished. The card shows when the current run started, when the last run finished, how long it lasted and how much energy it used.
+
+![Dark and light theme](../images/appliance-cycles-card.png)
 
 Add the card from the card picker and set it up in the **visual editor** (add, remove and reorder devices there), or use YAML:
 
@@ -44,6 +46,7 @@ devices:
 - **Finished 21:02 · 52 min**: the last run ended at 21:02 and lasted 52 minutes. Grey.
 - **No run in the last 72 h**: no run was found in the history window.
 - **Last run: 20:10 – 21:02 · 52 min**: shown under a running or paused device, so the run before is still visible.
+- The **Wh / kWh** value at the end of a line is the energy of that run (so far, while it is running or paused). It is calculated from the power history, so it is as accurate as the sensor's update rate.
 - The number on the right is the current power.
 
 ## How a run is detected
