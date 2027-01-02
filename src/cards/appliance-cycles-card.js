@@ -33,6 +33,7 @@ const AC_WARN = "#ffb020";
 const AC_BAD = "#ff5a4d";
 const AC_IDLE = "#8a8f98";
 const AC_MIN_RUN_MS = 60e3; // shorter blips above the threshold are not a run
+const AC_MIN_RUN_WH = 1; // nor are those that use almost nothing, like a drain pump long after the program
 const AC_OVERLAP_MS = 120e3; // read again on every update: the recorder writes new states with a delay
 
 const acNum = (v, dflt) => (v === undefined || v === null || v === "" || !isFinite(Number(v)) ? dflt : Number(v));
@@ -110,9 +111,8 @@ function acRuns(pts, thr, idleMs, now) {
     else runs.push({ ...s });
   }
   return runs
-    .map((r) => ({ ...r, ongoing: r.end === null || now - r.end < idleMs }))
-    .filter((r) => r.ongoing || r.end - r.start >= AC_MIN_RUN_MS)
-    .map((r) => ({ ...r, wh: acEnergy(pts, r.start, r.end === null ? now : r.end) }));
+    .map((r) => ({ ...r, ongoing: r.end === null || now - r.end < idleMs, wh: acEnergy(pts, r.start, r.end === null ? now : r.end) }))
+    .filter((r) => r.end === null || (r.end - r.start >= AC_MIN_RUN_MS && r.wh >= AC_MIN_RUN_WH));
 }
 
 // "850 Wh" below 1 kWh, otherwise "1.25 kWh"

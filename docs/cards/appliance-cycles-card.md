@@ -66,7 +66,7 @@ Home Assistant keeps detailed history for 10 days by default. To see older runs,
 1. The card reads the state history of each power sensor for the last `history_hours`.
 2. A run starts when the power rises above `threshold_w`.
 3. It ends when the power has stayed at or below `threshold_w` for `idle_minutes`.
-4. Blips shorter than one minute are ignored.
+4. Blips are ignored: runs shorter than one minute or with less than 1 Wh, for example a drain pump that starts again after the program.
 5. While the sensor is unavailable, its power counts as 0 W.
 
 The full history is loaded once. After that the card loads only the new readings, every minute and at once when a device crosses the threshold. The durations on the screen update every 30 seconds.

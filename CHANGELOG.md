@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.5
+- `appliance-cycles-card`: runs that use less than 1 Wh are ignored, for example a drain pump that starts for a minute after the program. They no longer appear as cycles or lower the averages.
+
 ## 0.5.4
 - `appliance-cycles-card`: `threshold_w` and `idle_minutes` can now be set for each device, also in the visual editor. Without them the device uses the values of the card.
 - `appliance-cycles-card`: lighter loading. The full power history is loaded once, after that only the new readings. A failed update no longer replaces the card with an error message.
